@@ -345,7 +345,7 @@ async function bulkMasterSuggestionStatus(status){
  if(error){setStatus("masterLibraryStatus","Bulk "+action.toLowerCase()+" failed: "+error.message,"error");return;}
  setStatus("masterLibraryStatus",ids.length+" Master Library suggestion(s) updated to "+status+".","success");await loadAll();
 }
-function setSuggestionStatus(id,status){
+async function setSuggestionStatus(id,status){
  const {error}=await db.from("business_review_suggestions").update({status}).eq("id",id);
  if(error){setStatus("suggestionStatusMsg","Could not update suggestion: "+error.message,"error");return;}
  setStatus("suggestionStatusMsg","Suggestion status updated to "+status+".","success");await loadAll();
