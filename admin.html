@@ -31,6 +31,7 @@
     <button data-view="business-requests">▣ &nbsp; Business Requests</button>
     <button data-view="category-requests">◇ &nbsp; Category Requests</button>
     <button data-view="suggestions">✧ &nbsp; Review Suggestions</button>
+    <button data-view="master-library">▧ &nbsp; Master Review Library</button>
     <button data-view="businesses">▤ &nbsp; Businesses</button>
   </nav>
   <div class="sidebar-bottom">
@@ -73,6 +74,32 @@
     </div>
     <div class="panel"><h2>Pending Request Suggestions</h2><p class="muted">These are generated for requests before a business is approved. They are not public until the business approval workflow copies them into the business suggestion library.</p><div id="pendingSuggestionsTable" class="empty">Loading pending request suggestions…</div></div>
   </section>
+  <section id="view-master-library" hidden>
+    <div class="stats">
+      <div class="stat"><small>MASTER SUGGESTIONS</small><strong id="masterTotal">—</strong><span>All business types</span></div>
+      <div class="stat"><small>DRAFT</small><strong id="masterDraft">—</strong><span>Awaiting approval</span></div>
+      <div class="stat"><small>ACTIVE</small><strong id="masterActive">—</strong><span>Approved library content</span></div>
+      <div class="stat"><small>ARCHIVED</small><strong id="masterArchived">—</strong><span>Not available to customers</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Healthcare Master Review Library</h2><span class="muted">Admin-only management · separate from individual business suggestions</span></div>
+      <div class="toolbar">
+        <select id="masterTypeFilter"><option value="">All business types</option></select>
+        <select id="masterLanguageFilter"><option value="all">All languages</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="Hinglish">Hinglish</option></select>
+        <select id="masterToneFilter"><option value="all">All tones</option><option value="Positive">Positive</option><option value="Neutral">Neutral</option><option value="Constructive">Constructive</option></select>
+        <select id="masterStatusFilter"><option value="draft">Draft</option><option value="all">All statuses</option><option value="active">Active</option><option value="archived">Archived</option></select>
+        <input id="masterSearch" placeholder="Search suggestion / service">
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-green" id="masterApproveBtn">✓ Approve Filtered Drafts</button>
+        <button class="btn btn-red" id="masterArchiveBtn">Archive Filtered Drafts</button>
+        <button class="btn btn-outline" id="masterRefreshBtn">↻ Refresh Library</button>
+      </div>
+      <div id="masterTypeSummary" class="muted" style="margin:8px 0 14px">Loading business-type summary…</div>
+      <div id="masterLibraryTable" class="empty">Loading master library…</div>
+      <div id="masterLibraryStatus" class="status" role="status"></div>
+    </div>
+  </section>
   <section id="view-businesses" hidden>
     <div class="panel"><div class="panel-head"><h2>Approved Businesses</h2><span class="muted">Current records in public.businesses</span></div>
       <div class="toolbar"><input id="businessSearch" placeholder="Search business name / category"></div>
@@ -97,6 +124,8 @@ let categoryRequests = [];
 let businesses = [];
 let suggestions = [];
 let pendingSuggestions = [];
+let libraryTypes = [];
+let masterSuggestions = [];
 let activeView = "overview";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -108,8 +137,8 @@ function closeModal(){$("modalBackdrop").classList.remove("open");$("modalConten
 function setView(view){
   activeView=view;
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-  ["overview","business-requests","category-requests","suggestions","businesses"].forEach(v=>{$("view-"+v).hidden=v!==view;});
-  const labels={"overview":["Overview","Admin Overview","Manage business onboarding, category requests and customer review content."],"business-requests":["Business Requests","Business Profile Requests","Review and approve new business registrations."],"category-requests":["Category Requests","Business Category Requests","Approve new business types or map them to an existing type."],"suggestions":["Review Suggestions","Review Suggestion Library","Review, activate and archive business-specific customer review suggestions."],"businesses":["Businesses","Approved Businesses","View approved business accounts and their current setup."]};
+  ["overview","business-requests","category-requests","suggestions","master-library","businesses"].forEach(v=>{$("view-"+v).hidden=v!==view;});
+  const labels={"overview":["Overview","Admin Overview","Manage business onboarding, category requests and customer review content."],"business-requests":["Business Requests","Business Profile Requests","Review and approve new business registrations."],"category-requests":["Category Requests","Business Category Requests","Approve new business types or map them to an existing type."],"suggestions":["Review Suggestions","Review Suggestion Library","Review, activate and archive business-specific customer review suggestions."],"master-library":["Master Review Library","Healthcare Master Review Library","Manage reusable suggestions by business type; this is separate from individual business libraries."],"businesses":["Businesses","Approved Businesses","View approved business accounts and their current setup."]};
   const x=labels[view];$("crumbTitle").textContent=x[0];$("pageTitle").textContent=x[1];$("pageDescription").textContent=x[2];
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
@@ -140,16 +169,20 @@ async function loadAll(){
       db.from("business_category_requests").select("id,requested_by,proposed_name,normalized_name,suggested_business_type_id,final_business_type_id,status,admin_note,reviewed_by,reviewed_at,created_at").order("created_at",{ascending:false}),
       db.from("businesses").select("id,owner_user_id,business_name,category,phone,email,address,city,services_products,business_speciality,additional_info,business_type_id,google_business_url,created_at").order("created_at",{ascending:false}),
       db.from("business_review_suggestions").select("id,business_id,suggestion_text,language,status,created_by,approved_by,approved_at,created_at,updated_at").order("created_at",{ascending:false}),
-      db.from("pending_business_review_suggestions").select("id,request_id,suggestion_text,language,status,created_at").order("created_at",{ascending:false})
+      db.from("pending_business_review_suggestions").select("id,request_id,suggestion_text,language,status,created_at").order("created_at",{ascending:false}),
+      db.from("business_types").select("id,name").order("name",{ascending:true}),
+      db.from("business_review_library").select("id,business_type_id,suggestion_code,suggestion_text,language,tone,service_name,status,created_at,updated_at").order("created_at",{ascending:false})
     ]);
-    const names=["Business requests","Category requests","Businesses","Review suggestions","Pending request suggestions"];
+    const names=["Business requests","Category requests","Businesses","Review suggestions","Pending request suggestions","Business types","Master review library"];
     results.forEach((r,i)=>{if(r.error)console.warn(names[i]+":",r.error.message);});
-    businessRequests=results[0].data||[];categoryRequests=results[1].data||[];businesses=results[2].data||[];suggestions=results[3].data||[];pendingSuggestions=results[4].data||[];
+    businessRequests=results[0].data||[];categoryRequests=results[1].data||[];businesses=results[2].data||[];suggestions=results[3].data||[];pendingSuggestions=results[4].data||[];libraryTypes=results[5].data||[];masterSuggestions=results[6].data||[];
     renderAll();
+    if(results[5].error){setStatus("masterLibraryStatus","Business types could not be loaded: "+results[5].error.message,"error");}
+    else if(results[6].error){setStatus("masterLibraryStatus","Master Review Library could not be loaded: "+results[6].error.message,"error");}
   }catch(e){console.error(e);alert("Data load failed: "+(e.message||e));}
   finally{$("refreshBtn").disabled=false;$("refreshBtn").textContent="↻ Refresh Data";}
 }
-function renderAll(){renderOverview();renderBusinessRequests();renderCategoryRequests();renderSuggestions();renderPendingSuggestions();renderBusinesses();populateBusinessFilter();}
+function renderAll(){renderOverview();renderBusinessRequests();renderCategoryRequests();renderSuggestions();renderPendingSuggestions();renderMasterLibrary();renderBusinesses();populateBusinessFilter();}
 function renderOverview(){
   const pendingR=businessRequests.filter(x=>x.status==="pending").length;
   const pendingC=categoryRequests.filter(x=>x.status==="pending").length;
@@ -278,6 +311,42 @@ function renderSuggestions(){
  document.querySelectorAll("[data-suggestion-active]").forEach(b=>b.addEventListener("click",()=>setSuggestionStatus(b.dataset.suggestionActive,"active")));
  document.querySelectorAll("[data-suggestion-archive]").forEach(b=>b.addEventListener("click",()=>setSuggestionStatus(b.dataset.suggestionArchive,"archived")));
 }
+async function renderMasterLibrary(){
+ const typeSelect=$("masterTypeFilter"),previousType=typeSelect.value;
+ typeSelect.replaceChildren();
+ const all=document.createElement("option");all.value="";all.textContent="All business types";typeSelect.append(all);
+ libraryTypes.forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.name;typeSelect.append(o);});
+ if(libraryTypes.some(t=>t.id===previousType))typeSelect.value=previousType;
+ const total=masterSuggestions.length,draft=masterSuggestions.filter(x=>x.status==="draft").length,active=masterSuggestions.filter(x=>x.status==="active").length,archived=masterSuggestions.filter(x=>x.status==="archived").length;
+ $("masterTotal").textContent=total;$("masterDraft").textContent=draft;$("masterActive").textContent=active;$("masterArchived").textContent=archived;
+ const summary=libraryTypes.map(t=>{const a=masterSuggestions.filter(x=>x.business_type_id===t.id);return t.name+": "+a.length+" total ("+a.filter(x=>x.status==="draft").length+" Draft / "+a.filter(x=>x.status==="active").length+" Active / "+a.filter(x=>x.status==="archived").length+" Archived)";});
+ $("masterTypeSummary").textContent=summary.length?summary.join("  |  "):"No business types found.";
+ const typeId=typeSelect.value,lang=$("masterLanguageFilter").value,tone=$("masterToneFilter").value,status=$("masterStatusFilter").value,q=$("masterSearch").value.trim().toLowerCase();
+ const rows=masterSuggestions.filter(x=>(!typeId||x.business_type_id===typeId)&&(lang==="all"||x.language===lang)&&(tone==="all"||x.tone===tone)&&(status==="all"||x.status===status)&&(!q||[x.suggestion_text,x.service_name,x.suggestion_code].some(v=>String(v||"").toLowerCase().includes(q))));
+ if(!rows.length){$("masterLibraryTable").innerHTML=noRows("No master-library suggestions match these filters.");return;}
+ $("masterLibraryTable").innerHTML=tableShell(["SUGGESTION / SERVICE","BUSINESS TYPE","LANGUAGE","TONE","STATUS","ACTIONS"],rows.map(x=>{
+  const type=libraryTypes.find(t=>t.id===x.business_type_id);
+  return `<tr><td style="min-width:300px">${esc(x.suggestion_text)}<span class="subline">Code: ${esc(x.suggestion_code)} · Service: ${esc(x.service_name||"—")}</span></td><td>${esc(type?.name||x.business_type_id)}</td><td>${esc(x.language)}</td><td>${esc(x.tone)}</td><td>${statusBadge(x.status)}</td><td><div class="actions">${x.status==="draft"?`<button class="btn btn-green" data-master-active="${esc(x.id)}">Approve</button>`:""}${x.status!=="archived"?`<button class="btn btn-red" data-master-archive="${esc(x.id)}">Archive</button>`:""}${x.status==="archived"?`<button class="btn btn-light" data-master-draft="${esc(x.id)}">Restore to Draft</button>`:""}</div></td></tr>`;
+ }).join(""));
+ document.querySelectorAll("[data-master-active]").forEach(b=>b.addEventListener("click",()=>setMasterSuggestionStatus(b.dataset.masterActive,"active")));
+ document.querySelectorAll("[data-master-archive]").forEach(b=>b.addEventListener("click",()=>setMasterSuggestionStatus(b.dataset.masterArchive,"archived")));
+ document.querySelectorAll("[data-master-draft]").forEach(b=>b.addEventListener("click",()=>setMasterSuggestionStatus(b.dataset.masterDraft,"draft")));
+}
+async function setMasterSuggestionStatus(id,status){
+ const {error}=await db.from("business_review_library").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){setStatus("masterLibraryStatus","Could not update master suggestion: "+error.message,"error");return;}
+ setStatus("masterLibraryStatus","Master suggestion updated to "+status+".","success");await loadAll();
+}
+async function bulkMasterSuggestionStatus(status){
+ const typeId=$("masterTypeFilter").value,lang=$("masterLanguageFilter").value,tone=$("masterToneFilter").value,q=$("masterSearch").value.trim().toLowerCase();
+ const ids=masterSuggestions.filter(x=>x.status==="draft"&&(!typeId||x.business_type_id===typeId)&&(lang==="all"||x.language===lang)&&(tone==="all"||x.tone===tone)&&(!q||[x.suggestion_text,x.service_name,x.suggestion_code].some(v=>String(v||"").toLowerCase().includes(q)))).map(x=>x.id);
+ if(!ids.length){setStatus("masterLibraryStatus","No Draft suggestions match the selected filters.","");return;}
+ const action=status==="active"?"Approve":"Archive";
+ if(!confirm(action+" "+ids.length+" Master Library Draft suggestion(s)? This does not change individual business suggestions."))return;
+ const {error}=await db.from("business_review_library").update({status,updated_at:new Date().toISOString()}).in("id",ids).eq("status","draft");
+ if(error){setStatus("masterLibraryStatus","Bulk "+action.toLowerCase()+" failed: "+error.message,"error");return;}
+ setStatus("masterLibraryStatus",ids.length+" Master Library suggestion(s) updated to "+status+".","success");await loadAll();
+}
 async function setSuggestionStatus(id,status){
  const {error}=await db.from("business_review_suggestions").update({status}).eq("id",id);
  if(error){setStatus("suggestionStatusMsg","Could not update suggestion: "+error.message,"error");return;}
@@ -313,6 +382,10 @@ function renderBusinesses(){
 ["categorySearch","categoryFilter"].forEach(id=>$(id).addEventListener("input",renderCategoryRequests));
 ["suggestionBusiness","suggestionLanguage","suggestionStatus","suggestionSearch"].forEach(id=>$(id).addEventListener("input",renderSuggestions));
 $("businessSearch").addEventListener("input",renderBusinesses);
+["masterTypeFilter","masterLanguageFilter","masterToneFilter","masterStatusFilter","masterSearch"].forEach(id=>$(id).addEventListener("input",renderMasterLibrary));
+$("masterApproveBtn").addEventListener("click",()=>bulkMasterSuggestionStatus("active"));
+$("masterArchiveBtn").addEventListener("click",()=>bulkMasterSuggestionStatus("archived"));
+$("masterRefreshBtn").addEventListener("click",loadAll);
 $("activateFilteredBtn").addEventListener("click",()=>bulkSuggestionStatus("active"));
 $("archiveFilteredBtn").addEventListener("click",()=>bulkSuggestionStatus("archived"));
 $("refreshBtn").addEventListener("click",loadAll);
