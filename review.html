@@ -867,12 +867,13 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
           </div>
 
           <div class="form-section">
-            <label class="field-label" for="language">CHOOSE YOUR LANGUAGE</label>
-            <select id="language">
+            <label class="field-label" for="language">SUGGESTION LANGUAGE</label>
+              <select id="language">
+              <option value="Mixed" selected>Mix of Hindi, English & Hinglish</option>
               <option value="Hinglish">Hinglish</option>
               <option value="Hindi">Hindi</option>
               <option value="English">English</option>
-            </select>
+              </select>
           </div>
 
           <div class="form-section">
@@ -935,7 +936,7 @@ let templateCategory = '';
 let currentBusiness = null;
 let allReviewSuggestions = [];
 let displayedSuggestionsCount = 0;
-const SUGGESTIONS_PER_PAGE = 5;
+const SUGGESTIONS_PER_PAGE = 3;
 
 // Review suggestions are loaded securely from Supabase using the public RPC below.
 
@@ -1114,13 +1115,20 @@ async function loadPage() {
   }
 }
 
+
 async function generateAiSuggestions() {
   const list = document.getElementById('aiTemplateList');
   const language = document.getElementById('language').value;
+
   allReviewSuggestions = [];
   displayedSuggestionsCount = 0;
-  const previousMoreButton = document.getElementById('moreSuggestionsButton');
-  if (previousMoreButton) previousMoreButton.hidden = true;
+
+  const previousMoreButton =
+    document.getElementById('moreSuggestionsButton');
+
+  if (previousMoreButton) {
+    previousMoreButton.hidden = true;
+  }
 
   if (!slug) {
     list.textContent = 'Review page link is incomplete.';
@@ -1128,44 +1136,54 @@ async function generateAiSuggestions() {
   }
 
   list.replaceChildren();
+
   const loading = document.createElement('div');
   loading.className = 'helper';
   loading.textContent = 'Loading review ideas...';
   list.appendChild(loading);
 
   try {
-    // Fetch the complete approved list; the page displays it in groups of five.
-    const { data, error } = await db.rpc('get_public_review_suggestions_all', {
-      p_slug: slug,
-      p_language: language
-    });
+    const { data, error } = await db.rpc(
+      'get_public_review_suggestions_all',
+      {
+        p_slug: slug,
+        p_language: language
+      }
+    );
 
     if (error) throw error;
 
     allReviewSuggestions = (Array.isArray(data) ? data : [])
-      .map(item => typeof item.suggestion_text === 'string'
-        ? item.suggestion_text.trim()
-        : '')
+      .map(item =>
+        typeof item.suggestion_text === 'string'
+          ? item.suggestion_text.trim()
+          : ''
+      )
       .filter(Boolean);
 
     list.replaceChildren();
+
     if (!allReviewSuggestions.length) {
       const empty = document.createElement('div');
       empty.className = 'helper';
       empty.textContent =
-        'No active suggestions are available in this language right now. You can still write your feedback below.';
+        'Review ideas are not available yet. You can still write your own honest feedback below.';
       list.appendChild(empty);
       return;
     }
 
     renderNextSuggestionBatch();
+
   } catch (error) {
-    console.error('Growvia Supabase suggestions error:', error);
+    console.error('Growvia suggestions error:', error);
+
     list.replaceChildren();
+
     const message = document.createElement('div');
     message.className = 'helper';
     message.textContent =
       'Review ideas could not load right now. You can still write your feedback below.';
+
     list.appendChild(message);
   }
 }
@@ -1173,10 +1191,12 @@ async function generateAiSuggestions() {
 function renderNextSuggestionBatch() {
   const list = document.getElementById('aiTemplateList');
   const start = displayedSuggestionsCount;
-  const end = Math.min(start + SUGGESTIONS_PER_PAGE, allReviewSuggestions.length);
+  const end = Math.min(
+    start + SUGGESTIONS_PER_PAGE,
+    allReviewSuggestions.length
+  );
 
-  // Replace the previous batch; keep the More button outside the suggestion list.
-  list.replaceChildren();
+  // Append the next three suggestions without removing earlier ones.
   for (let index = start; index < end; index++) {
     const suggestion = allReviewSuggestions[index];
     const item = document.createElement('button');
@@ -1204,20 +1224,23 @@ function renderNextSuggestionBatch() {
   displayedSuggestionsCount = end;
 
   let moreButton = document.getElementById('moreSuggestionsButton');
-  if (moreButton && moreButton.parentElement === list) list.parentElement.appendChild(moreButton);
+  if (moreButton && moreButton.parentElement === list) {
+    list.parentElement.appendChild(moreButton);
+  }
+
   if (displayedSuggestionsCount < allReviewSuggestions.length) {
     if (!moreButton) {
       moreButton = document.createElement('button');
       moreButton.type = 'button';
       moreButton.id = 'moreSuggestionsButton';
       moreButton.className = 'more-suggestions-btn';
-      moreButton.textContent = 'MORE SUGGESTIONS  ↓';
       moreButton.addEventListener('click', renderNextSuggestionBatch);
       list.parentElement.appendChild(moreButton);
     }
+
     moreButton.hidden = false;
     const remaining = allReviewSuggestions.length - displayedSuggestionsCount;
-    moreButton.textContent = 'MORE SUGGESTIONS  ↓ (' + remaining + ' remaining)';
+    moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓ (' + remaining + ' remaining)';
   } else if (moreButton) {
     moreButton.hidden = true;
   }
@@ -1251,7 +1274,9 @@ document.getElementById('feedbackForm').addEventListener('submit', async event =
 
   const customerName = document.getElementById('customerName').value.trim();
   const feedback = document.getElementById('feedback').value.trim();
-  const language = document.getElementById('language').value;
+  const selectedLanguage = document.getElementById('language').value;
+  // The feedback RPC accepts only Hindi, English or Hinglish; Mixed is saved as Hinglish.
+  const language = selectedLanguage === 'Mixed' ? 'Hinglish' : selectedLanguage;
   const submitButton = document.getElementById('submitButton');
 
   if (feedback.length < 10 || feedback.length > 2000) {
