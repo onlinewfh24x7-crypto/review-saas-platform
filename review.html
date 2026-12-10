@@ -804,6 +804,41 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
 
 
 .suggestion-meta{display:block;font-size:.68rem;letter-spacing:.08em;font-weight:700;opacity:.72;margin-bottom:7px}
+/* Readability: customer review text stays clear on desktop and mobile. */
+.suggestion{
+  color:#30252a;
+  font-size:16px;
+  line-height:1.8;
+  font-weight:500;
+  padding:16px 17px;
+  text-align:left;
+}
+.suggestion small{
+  color:#76552e;
+  font-size:11px;
+  line-height:1.5;
+  letter-spacing:.8px;
+}
+#feedback{
+  color:#292329;
+  font-size:16px;
+  line-height:1.8;
+  padding:14px 15px;
+}
+#feedback::placeholder{color:#81777a;opacity:1}
+.helper{font-size:12px;line-height:1.75;color:#62585b}
+.more-suggestions-btn{font-size:12px;min-height:44px}
+@media(max-width:600px){
+  .suggestion{font-size:16px;padding:15px;line-height:1.8}
+  #feedback{font-size:16px}
+}
+/* Keep readable contrast when a dark owner-selected theme is active. */
+.design-dark .suggestion,.design-charcoal .suggestion,.design-burgundy .suggestion,.design-royal .suggestion{
+  color:#f7f1e8;
+}
+.design-dark .suggestion small,.design-charcoal .suggestion small,.design-burgundy .suggestion small,.design-royal .suggestion small{
+  color:#f0d7a5;
+}
 </style>
 </head>
 
@@ -1145,7 +1180,8 @@ function prepareBalancedRandomSuggestions(rows) {
   pools.Hinglish = shuffleArray(pools.Hinglish);
 
   const balanced = [];
-  const maxRounds = Math.max(
+  // Only show complete groups: each group must contain all three languages.
+  const maxRounds = Math.min(
     pools.Hindi.length,
     pools.English.length,
     pools.Hinglish.length
@@ -1183,17 +1219,29 @@ async function generateAiSuggestions() {
   list.appendChild(loading);
 
   try {
-    // The public RPC returns only Active suggestions for this business type.
-    const { data, error } = await db.rpc('get_public_review_suggestions_all', {
-      p_slug: slug,
-      p_language: 'Mixed'
+    // Fetch each language separately. This RPC returns suggestion_text only,
+    // so attach the language from the request before balancing the batches.
+    const languages = ['Hindi', 'English', 'Hinglish'];
+    const results = await Promise.all(languages.map(language =>
+      db.rpc('get_public_review_suggestions_all', {
+        p_slug: slug,
+        p_language: language
+      })
+    ));
+
+    const combinedRows = [];
+    results.forEach((result, index) => {
+      if (result.error) throw result.error;
+      (Array.isArray(result.data) ? result.data : []).forEach(row => {
+        combinedRows.push({
+          suggestion_text: row.suggestion_text,
+          language: languages[index],
+          id: row.id || null
+        });
+      });
     });
 
-    if (error) throw error;
-
-    allReviewSuggestions = prepareBalancedRandomSuggestions(
-      Array.isArray(data) ? data : []
-    );
+    allReviewSuggestions = prepareBalancedRandomSuggestions(combinedRows);
 
     list.replaceChildren();
 
