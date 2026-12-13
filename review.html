@@ -1219,8 +1219,8 @@ async function generateAiSuggestions() {
   list.appendChild(loading);
 
   try {
-    // Fetch each language separately. This RPC returns suggestion_text only,
-    // so attach the language from the request before balancing the batches.
+    // Fetch each language separately. The RPC returns both review text and language,
+    // allowing the page to label every suggestion with its actual library language.
     const languages = ['Hindi', 'English', 'Hinglish'];
     const results = await Promise.all(languages.map(language =>
       db.rpc('get_public_review_suggestions_all', {
@@ -1235,7 +1235,7 @@ async function generateAiSuggestions() {
       (Array.isArray(result.data) ? result.data : []).forEach(row => {
         combinedRows.push({
           suggestion_text: row.suggestion_text,
-          language: languages[index],
+          language: row.language || languages[index],
           id: row.id || null
         });
       });
