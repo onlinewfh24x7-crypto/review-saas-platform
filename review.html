@@ -134,10 +134,18 @@ textarea{min-height:125px;resize:vertical;line-height:1.8}
   display:grid;grid-template-columns:1fr;gap:9px;
 }
 .suggestion{
-  text-align:left;border:1px solid #eadfce;background:#fffaf2;
-  border-radius:11px;padding:13px;color:#70543b;
-  font-size:11px;line-height:1.6;transition:.2s;
+  display:block;width:100%;text-align:left;border:1px solid #eadfce;
+  background:#fffaf2;border-radius:13px;padding:16px;color:#4b3a30;
+  font-size:16px;line-height:1.7;white-space:normal;transition:.2s;
 }
+.suggestion:focus-visible{outline:3px solid rgba(201,167,106,.45);outline-offset:3px}
+.suggestion.selected{border-color:var(--gold);background:#f8f0e2;box-shadow:0 0 0 2px rgba(201,167,106,.12)}
+.copy-review-btn{
+  display:inline-block;margin-top:12px;padding:10px 17px;border:1px solid var(--gold);
+  border-radius:9px;background:#fffaf2;color:var(--wine);font-size:12px;font-weight:700;
+}
+.copy-review-btn:hover{background:var(--wine);color:#fff}
+.copy-review-btn[hidden]{display:none}
 .suggestion:hover{border-color:var(--gold);background:#f8f0e2}
 .more-suggestions-btn{display:block;margin:14px auto 0;padding:11px 20px;border:1px solid var(--gold);border-radius:999px;background:#fffaf2;color:var(--wine);font-size:11px;font-weight:700;letter-spacing:.5px;transition:.2s}
 .more-suggestions-btn:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
@@ -921,6 +929,7 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
             </label>
             <textarea id="feedback" minlength="10" maxlength="2000"
               required placeholder="Your review will appear here. Choose an idea above or write in your own words..."></textarea>
+            <button class="copy-review-btn" id="copyReviewButton" type="button" hidden>COPY REVIEW</button>
             <div class="helper">Minimum 10 characters. Maximum 2000 characters.</div>
           </div>
 
@@ -932,15 +941,9 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
         <div class="divider">OR SHARE PUBLICLY</div>
 
         <div class="google-card">
-          <div class="google-symbol">G</div>
-          <h3>Your Voice Can Inspire Others</h3>
-          <p>
-            Share your genuine experience on Google and help others
-            discover this business.
-          </p>
           <a id="googleReviewButton" class="google-btn"
              href="#" target="_blank" rel="noopener noreferrer">
-            WRITE A GOOGLE REVIEW ↗
+            SHARE ON GOOGLE ↗
           </a>
         </div>
       </section>
@@ -1192,7 +1195,7 @@ function prepareBalancedRandomSuggestions(rows) {
     ['Hindi', 'English', 'Hinglish'].forEach(language => {
       if (pools[language][round]) batch.push(pools[language][round]);
     });
-    balanced.push(...shuffleArray(batch));
+    balanced.push(...batch);
   }
 
   return balanced;
@@ -1286,7 +1289,10 @@ function renderNextSuggestionBatch() {
   const start = displayedSuggestionsCount;
   const end = Math.min(start + SUGGESTIONS_PER_PAGE, allReviewSuggestions.length);
 
-  // Every complete batch contains one Hindi, one English and one Hinglish idea.
+  // Replace the previous three ideas instead of appending another group.
+  list.replaceChildren();
+
+  // Every complete batch is ordered Hindi, English, then Hinglish.
   for (let index = start; index < end; index++) {
     const suggestion = allReviewSuggestions[index];
     const item = document.createElement('button');
@@ -1306,6 +1312,10 @@ function renderNextSuggestionBatch() {
       const feedback = document.getElementById('feedback');
       selectedSuggestionLanguage = suggestion.language;
       feedback.value = suggestion.suggestion_text;
+      document.querySelectorAll('.suggestion.selected').forEach(card => card.classList.remove('selected'));
+      item.classList.add('selected');
+      item.setAttribute('aria-pressed', 'true');
+      document.getElementById('copyReviewButton').hidden = false;
       feedback.focus();
       feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -1330,12 +1340,32 @@ function renderNextSuggestionBatch() {
       list.parentElement.appendChild(moreButton);
     }
     moreButton.hidden = false;
-    const remaining = allReviewSuggestions.length - displayedSuggestionsCount;
-    moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓ (' + remaining + ' remaining)';
+    moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓';
   } else if (moreButton) {
     moreButton.hidden = true;
   }
 }
+
+document.getElementById('copyReviewButton').addEventListener('click', async () => {
+  const text = document.getElementById('feedback').value.trim();
+  if (!text) return;
+  const button = document.getElementById('copyReviewButton');
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'COPIED ✓';
+    window.setTimeout(() => { button.textContent = 'COPY REVIEW'; }, 1800);
+  } catch (error) {
+    const feedback = document.getElementById('feedback');
+    feedback.focus();
+    feedback.select();
+    try {
+      const copied = document.execCommand('copy');
+      button.textContent = copied ? 'COPIED ✓' : 'SELECTED — COPY MANUALLY';
+    } catch (_) {
+      button.textContent = 'SELECT TEXT TO COPY';
+    }
+  }
+});
 
 document.querySelectorAll('.star').forEach(button => {
   button.addEventListener('click', () => {
@@ -1395,6 +1425,9 @@ document.getElementById('feedbackForm').addEventListener('submit', async event =
     showStatus('Thank you! Your feedback has been submitted successfully.', 'success');
 
     document.getElementById('feedbackForm').reset();
+    document.getElementById('copyReviewButton').hidden = true;
+    document.getElementById('copyReviewButton').textContent = 'COPY REVIEW';
+    document.querySelectorAll('.suggestion.selected').forEach(card => card.classList.remove('selected'));
     selectedRating = 0;
     selectedSuggestionLanguage = 'Hinglish';
 
