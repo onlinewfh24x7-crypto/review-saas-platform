@@ -890,28 +890,7 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
 
         <div id="statusMessage" class="status"></div>
 
-        <form id="feedbackForm">
-          <div class="form-section">
-            <label class="field-label" for="customerName">
-              YOUR NAME <span class="optional">(OPTIONAL)</span>
-            </label>
-            <input id="customerName" type="text" maxlength="100"
-              placeholder="How may we address you?">
-          </div>
-
-          <div class="form-section">
-            <label class="field-label">HOW WAS YOUR EXPERIENCE?</label>
-            <div class="stars" id="stars">
-              <button class="star" type="button" data-rating="1" aria-label="1 star">★</button>
-              <button class="star" type="button" data-rating="2" aria-label="2 stars">★</button>
-              <button class="star" type="button" data-rating="3" aria-label="3 stars">★</button>
-              <button class="star" type="button" data-rating="4" aria-label="4 stars">★</button>
-              <button class="star" type="button" data-rating="5" aria-label="5 stars">★</button>
-            </div>
-            <div class="rating-text" id="ratingNote">Tap a star to rate your experience</div>
-          </div>
-
-
+        <div id="reviewBuilder">
           <div class="form-section">
             <label class="field-label">CHOOSE A REVIEW THAT MATCHES YOUR EXPERIENCE</label>
             <div class="helper">Har baar Hindi, English aur Hinglish mein ek-ek review idea dikhega.</div>
@@ -933,12 +912,9 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
             <div class="helper">Minimum 10 characters. Maximum 2000 characters.</div>
           </div>
 
-          <button class="primary-btn" id="submitButton" type="submit">
-            SUBMIT PRIVATE FEEDBACK
-          </button>
-        </form>
+        </div>
 
-        <div class="divider">OR SHARE PUBLICLY</div>
+        <div class="divider">READY TO SHARE YOUR REVIEW?</div>
 
         <div class="google-card">
           <a id="googleReviewButton" class="google-btn"
@@ -963,7 +939,6 @@ const SUPABASE_KEY = 'sb_publishable_X_Li2kPRPtqU7MeLqOSUpg_iCGLLpi1';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const slug = new URLSearchParams(location.search).get('slug');
 
-let selectedRating = 0;
 let templateCategory = '';
 let currentBusiness = null;
 let allReviewSuggestions = [];
@@ -1130,7 +1105,17 @@ async function loadPage() {
 
     const googleButton = document.getElementById('googleReviewButton');
     if (data.google_review_url) {
-      googleButton.href = data.google_review_url;
+      try {
+        const reviewUrl = new URL(data.google_review_url);
+        if (reviewUrl.protocol === 'https:' && !data.google_review_url.includes('your-review-link')) {
+          googleButton.href = reviewUrl.toString();
+          googleButton.classList.remove('hidden');
+        } else {
+          googleButton.classList.add('hidden');
+        }
+      } catch (_) {
+        googleButton.classList.add('hidden');
+      }
     } else {
       googleButton.classList.add('hidden');
     }
@@ -1252,7 +1237,7 @@ async function generateAiSuggestions() {
       const empty = document.createElement('div');
       empty.className = 'helper';
       empty.textContent =
-        'Review ideas are not available yet. You can still write your own honest feedback below.';
+        'Review ideas are not available yet. You can still write your own honest review below.';
       list.appendChild(empty);
       return;
     }
@@ -1279,7 +1264,7 @@ async function generateAiSuggestions() {
     const message = document.createElement('div');
     message.className = 'helper';
     message.textContent =
-      'Review ideas could not load right now. You can still write your feedback below.';
+      'Review ideas could not load right now. You can still write your own honest review below.';
     list.appendChild(message);
   }
 }
@@ -1346,6 +1331,12 @@ function renderNextSuggestionBatch() {
   }
 }
 
+document.getElementById('feedback').addEventListener('input', () => {
+  const button = document.getElementById('copyReviewButton');
+  button.hidden = !document.getElementById('feedback').value.trim();
+  button.textContent = 'COPY REVIEW';
+});
+
 document.getElementById('copyReviewButton').addEventListener('click', async () => {
   const text = document.getElementById('feedback').value.trim();
   if (!text) return;
@@ -1367,85 +1358,6 @@ document.getElementById('copyReviewButton').addEventListener('click', async () =
   }
 });
 
-document.querySelectorAll('.star').forEach(button => {
-  button.addEventListener('click', () => {
-    selectedRating = Number(button.dataset.rating);
-
-    document.querySelectorAll('.star').forEach(star => {
-      star.classList.toggle(
-        'active',
-        Number(star.dataset.rating) <= selectedRating
-      );
-    });
-
-    document.getElementById('ratingNote').textContent =
-      selectedRating + ' out of 5 stars selected';
-  });
-});
-
-document.getElementById('feedbackForm').addEventListener('submit', async event => {
-  event.preventDefault();
-
-  if (!selectedRating) {
-    showStatus('Please select a star rating before submitting.', 'error');
-    return;
-  }
-
-  const customerName = document.getElementById('customerName').value.trim();
-  const feedback = document.getElementById('feedback').value.trim();
-  // Save the language of the selected idea. If the customer typed their own
-  // review without selecting an idea, use Hinglish as the neutral default.
-  const language = selectedSuggestionLanguage || 'Hinglish';
-  const submitButton = document.getElementById('submitButton');
-
-  if (feedback.length < 10 || feedback.length > 2000) {
-    showStatus('Feedback must be between 10 and 2000 characters.', 'error');
-    return;
-  }
-
-  submitButton.disabled = true;
-  submitButton.textContent = 'SUBMITTING...';
-
-  try {
-    const { data, error } = await db.rpc('submit_public_feedback', {
-      p_slug: slug,
-      p_customer_name: customerName || null,
-      p_rating: selectedRating,
-      p_feedback: feedback,
-      p_language: language
-    });
-
-    if (error) throw error;
-
-    if (!data || !data.success) {
-      showStatus(data?.message || 'Feedback could not be submitted.', 'error');
-      return;
-    }
-
-    showStatus('Thank you! Your feedback has been submitted successfully.', 'success');
-
-    document.getElementById('feedbackForm').reset();
-    document.getElementById('copyReviewButton').hidden = true;
-    document.getElementById('copyReviewButton').textContent = 'COPY REVIEW';
-    document.querySelectorAll('.suggestion.selected').forEach(card => card.classList.remove('selected'));
-    selectedRating = 0;
-    selectedSuggestionLanguage = 'Hinglish';
-
-    document.querySelectorAll('.star').forEach(star => {
-      star.classList.remove('active');
-    });
-
-    document.getElementById('ratingNote').textContent =
-      'Tap a star to rate your experience';
-
-  } catch (error) {
-    console.error(error);
-    showStatus('Something went wrong. Please try again later.', 'error');
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = 'SUBMIT PRIVATE FEEDBACK';
-  }
-});
 
 loadPage();
 </script>
