@@ -848,6 +848,29 @@ body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-p
   color:#f0d7a5;
 }
 </style>
+/* Growvia review flow: disabled Google action and validation feedback */
+.google-btn.is-disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  pointer-events:none;
+  transform:none;
+  background:#eee;
+  color:#777;
+  border-color:#ddd;
+}
+.google-btn.is-ready{
+  opacity:1;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.copy-review-btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+#feedback.invalid{
+  border-color:#c64b4b;
+  box-shadow:0 0 0 3px rgba(198,75,75,.10);
+}
 </head>
 
 <body>
