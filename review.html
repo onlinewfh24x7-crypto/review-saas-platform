@@ -226,7 +226,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.8}
 
 .design-burgundy{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#241421;--theme-surface:#241421;--theme-text:#f6eaf0;--theme-radius:5px;--theme-card-radius:5px}
 .design-burgundy .hero{background:linear-gradient(115deg,#260d20,#702b4c);text-align:left;padding:56px 8%}
-.design-burgundy .hero-inner{text-align:left;border-left:2px solid #c9a76a;padding-left:25px}
+.design-burgundy .hero-inner{ text-align:left;border-left:2px solid #c9a76a;padding-left:25px}
 .design-burgundy .logo-frame,.design-burgundy .hero-line{margin-left:0}
 .design-burgundy .hero-description,.design-burgundy .business-meta{margin-left:0}
 .design-burgundy .section-heading{text-align:left}
@@ -339,12 +339,21 @@ textarea{min-height:125px;resize:vertical;line-height:1.8}
 <script>
 'use strict';
 
+/* Supabase connection */
 const SUPABASE_URL = 'https://zfnvxfztxhzxwwvkapys.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_X_Li2kPRPtqU7MeLqOSUpg_iCGLLpi1';
+const SUPABASE_KEY = 'sb_publishable_X_Li2kPRPtqU7MeLqOSUp_giCGLLpi1';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const slug = new URLSearchParams(window.location.search).get('slug');
 
+/* URL slug */
+const urlParams = new URLSearchParams(window.location.search);
+const slug = (
+ urlParams.get('slug') ||
+ urlParams.get('business') ||
+ ''
+).trim();
+
+/* Page elements */
 const pageContent = document.getElementById('pageContent');
 const pageMessage = document.getElementById('pageMessage');
 const statusMessage = document.getElementById('statusMessage');
@@ -353,34 +362,78 @@ const copyButton = document.getElementById('copyReviewButton');
 const googleButton = document.getElementById('googleReviewButton');
 const suggestionList = document.getElementById('aiTemplateList');
 
+const SUGGESTIONS_PER_PAGE = 3;
+
 let allReviewSuggestions = [];
 let displayedSuggestionsCount = 0;
 let googleReviewUrl = '';
 let copiedReviewText = '';
-const SUGGESTIONS_PER_PAGE = 3;
 
+/* Safe page message */
 function showPageMessage(message) {
  pageMessage.replaceChildren();
+
  const title = document.createElement('h2');
  title.textContent = 'Review Page';
+
  const text = document.createElement('p');
  text.textContent = message;
+
  pageMessage.append(title, text);
  pageMessage.classList.remove('hidden');
 }
 
+/* Status message */
 function showStatus(message, type) {
  statusMessage.textContent = message;
  statusMessage.className = 'status ' + type;
 }
 
+/* Normalize RPC response: object or array */
+function normalizeSingleRow(data) {
+ if (Array.isArray(data)) return data.length ? data[0] : null;
+ return data && typeof data === 'object' ? data : null;
+}
+
+/* Google review URL validation */
+function isAllowedGoogleReviewUrl(value) {
+ try {
+  const url = new URL(String(value || ''));
+
+  if (url.protocol !== 'https:') return false;
+  if (url.username || url.password) return false;
+
+  const host = url.hostname.toLowerCase();
+
+  const allowedHosts = [
+   'google.com',
+   'www.google.com',
+   'search.google.com',
+   'maps.app.goo.gl',
+   'goo.gl',
+   'g.page'
+  ];
+
+  return allowedHosts.includes(host) ||
+   host.endsWith('.google.com') ||
+   host.endsWith('.g.page');
+
+ } catch (_) {
+  return false;
+ }
+}
+
+/* Google button state */
 function setGoogleButtonReady(ready) {
- if (ready && googleReviewUrl) {
+ if (ready && googleReviewUrl && copiedReviewText &&
+     copiedReviewText === feedback.value.trim()) {
+
   googleButton.href = googleReviewUrl;
   googleButton.classList.remove('is-disabled');
   googleButton.setAttribute('aria-disabled', 'false');
   googleButton.removeAttribute('tabindex');
   googleButton.textContent = 'SHARE ON GOOGLE ↗';
+
  } else {
   googleButton.href = '#';
   googleButton.classList.add('is-disabled');
@@ -390,35 +443,32 @@ function setGoogleButtonReady(ready) {
  }
 }
 
-function isAllowedGoogleReviewUrl(value) {
- try {
-  const url = new URL(value);
-  if (url.protocol !== 'https:') return false;
-  const host = url.hostname.toLowerCase();
-  const allowedHosts = [
-   'google.com',
-   'www.google.com',
-   'search.google.com',
-   'maps.app.goo.gl',
-   'goo.gl',
-   'g.page'
-  ];
-  return allowedHosts.includes(host) ||
-   host.endsWith('.google.com') ||
-   host.endsWith('.g.page');
- } catch (_) {
-  return false;
- }
-}
-
+/* Theme settings */
 function applyReviewDesign(designData) {
  if (!designData) return;
 
- const config = designData.design_config || designData.config ||
-  (designData.style ? designData : {});
+ const designRow = normalizeSingleRow(designData) || {};
 
- let style = String(config.style || designData.design_key || 'classic')
-  .toLowerCase().replace(/[^a-z0-9-]/g, '');
+ let config = designRow.design_config ||
+  designRow.config ||
+  designRow;
+
+ if (typeof config === 'string') {
+  try {
+   config = JSON.parse(config);
+  } catch (_) {
+   config = {};
+  }
+ }
+
+ if (!config || typeof config !== 'object') config = {};
+
+ let style = String(
+  config.style ||
+  designRow.design_key ||
+  designRow.style ||
+  'classic'
+ ).toLowerCase().replace(/[^a-z0-9-]/g, '');
 
  style = style.replace(/-premium$/, '');
 
@@ -431,12 +481,19 @@ function applyReviewDesign(designData) {
  if (!allowed.includes(style)) style = 'classic';
 
  document.body.classList.remove(
-  ...Array.from(document.body.classList).filter(c => c.startsWith('design-'))
+  ...Array.from(document.body.classList).filter(
+   className => className.startsWith('design-')
+  )
  );
+
  document.body.classList.add('design-' + style);
 
  const root = document.documentElement;
- const safeColor = value => /^#[0-9a-f]{3,8}$/i.test(String(value || '')) ? value : null;
+
+ const safeColor = value => {
+  const color = String(value || '').trim();
+  return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color) ? color : null;
+ };
 
  const accent = safeColor(config.accent);
  const background = safeColor(config.background);
@@ -448,6 +505,7 @@ function applyReviewDesign(designData) {
   root.style.setProperty('--theme-accent', accent);
   root.style.setProperty('--wine', accent);
  }
+
  if (background) root.style.setProperty('--theme-hero-color', background);
  if (text) root.style.setProperty('--theme-text', text);
  if (surface) root.style.setProperty('--theme-surface', surface);
@@ -471,42 +529,78 @@ function applyReviewDesign(designData) {
  const font = String(config.font || '').toLowerCase();
  const headingFont = String(config.heading_font || '').toLowerCase();
 
- if (fontMap[font]) root.style.setProperty('--theme-font', fontMap[font]);
- if (fontMap[headingFont]) root.style.setProperty('--theme-heading', fontMap[headingFont]);
+ if (fontMap[font]) {
+  root.style.setProperty('--theme-font', fontMap[font]);
+ }
 
- if (config.radius && /^\d{1,2}px$/.test(config.radius)) {
+ if (fontMap[headingFont]) {
+  root.style.setProperty('--theme-heading', fontMap[headingFont]);
+ }
+
+ if (typeof config.radius === 'string' &&
+     /^\d{1,2}px$/.test(config.radius)) {
   root.style.setProperty('--theme-radius', config.radius);
  }
- if (config.card_radius && /^\d{1,2}px$/.test(config.card_radius)) {
+
+ if (typeof config.card_radius === 'string' &&
+     /^\d{1,2}px$/.test(config.card_radius)) {
   root.style.setProperty('--theme-card-radius', config.card_radius);
  }
 
  const metaTheme = document.querySelector('meta[name="theme-color"]');
- if (metaTheme && background) metaTheme.content = background;
+
+ if (metaTheme && background) {
+  metaTheme.content = background;
+ }
 }
 
+/* Shuffle suggestions */
 function shuffleArray(items) {
  const shuffled = [...items];
+
  for (let i = shuffled.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
   [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
  }
+
  return shuffled;
 }
 
+/* Duplicate text normalization */
+function normalizeReviewText(text) {
+ return String(text || '')
+  .normalize('NFKC')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLocaleLowerCase();
+}
+
+/* Remove exact duplicate suggestions within this business */
 function prepareBalancedRandomSuggestions(rows) {
- const pools = {Hindi:[], English:[], Hinglish:[]};
+ const pools = {
+  Hindi: [],
+  English: [],
+  Hinglish: []
+ };
+
+ const seen = new Set();
 
  rows.forEach(row => {
   const language = String(row.language || '').trim();
   const suggestionText = String(row.suggestion_text || '').trim();
 
-  if (suggestionText && pools[language]) {
-   pools[language].push({
-    suggestion_text: suggestionText,
-    language
-   });
-  }
+  if (!pools[language] || !suggestionText) return;
+
+  const normalized = normalizeReviewText(suggestionText);
+
+  if (!normalized || seen.has(normalized)) return;
+
+  seen.add(normalized);
+
+  pools[language].push({
+   suggestion_text: suggestionText,
+   language
+  });
  });
 
  pools.Hindi = shuffleArray(pools.Hindi);
@@ -514,51 +608,62 @@ function prepareBalancedRandomSuggestions(rows) {
  pools.Hinglish = shuffleArray(pools.Hinglish);
 
  const balanced = [];
- const maxRounds = Math.min(
+
+ const maxRounds = Math.max(
   pools.Hindi.length,
   pools.English.length,
   pools.Hinglish.length
  );
 
  for (let i = 0; i < maxRounds; i++) {
-  balanced.push(pools.Hindi[i], pools.English[i], pools.Hinglish[i]);
+  if (pools.Hindi[i]) balanced.push(pools.Hindi[i]);
+  if (pools.English[i]) balanced.push(pools.English[i]);
+  if (pools.Hinglish[i]) balanced.push(pools.Hinglish[i]);
  }
 
  return balanced;
 }
 
+/* Load page data */
 async function loadPage() {
- if (!slug || !slug.trim()) {
+ if (!slug) {
   showPageMessage('This review link is incomplete.');
   return;
  }
 
  try {
-  const {data, error} = await db.rpc('get_public_review_page', {
-   p_slug: slug
-  });
+  const {data: pageData, error: pageError} = await db.rpc(
+   'get_public_review_page',
+   {p_slug: slug}
+  );
 
-  if (error) throw error;
+  if (pageError) throw pageError;
+
+  const data = normalizeSingleRow(pageData);
 
   if (!data || !data.business_name) {
    showPageMessage('This Review Page is not published yet.');
    return;
   }
 
+  /* Load design separately; design failure should not stop page */
   try {
-   const designResult = await db.rpc('get_public_review_design', {
-    p_slug: slug
-   });
+   const {data: designData, error: designError} = await db.rpc(
+    'get_public_review_design',
+    {p_slug: slug}
+   );
 
-   if (!designResult.error) {
-    applyReviewDesign(designResult.data);
+   if (designError) {
+    console.warn('Review design could not be loaded:', designError);
    } else {
-    console.warn('Review design could not be loaded:', designResult.error);
+    applyReviewDesign(designData);
    }
+
   } catch (designError) {
    console.warn('Review design could not be loaded:', designError);
   }
 
+  /* Business information */
   document.getElementById('businessName').textContent =
    data.business_name || 'Our Business';
 
@@ -566,7 +671,8 @@ async function loadPage() {
    data.category || 'YOUR EXPERIENCE MATTERS';
 
   document.getElementById('description').textContent =
-   data.description || 'We believe every experience deserves to be heard. Thank you for being with us.';
+   data.description ||
+   'We believe every experience deserves to be heard. Thank you for being with us.';
 
   document.getElementById('pageTitle').textContent =
    data.page_title || 'Your Experience, Your Story';
@@ -574,41 +680,70 @@ async function loadPage() {
   document.getElementById('welcomeMessage').textContent =
    data.welcome_message || 'Your honest feedback helps us grow.';
 
+  /* Business logo */
   const logo = document.getElementById('businessLogo');
+  const placeholder = document.getElementById('logoPlaceholder');
 
   if (data.logo_url) {
    try {
     const logoUrl = new URL(data.logo_url);
+
     if (logoUrl.protocol === 'https:' || logoUrl.protocol === 'http:') {
-     logo.src = logoUrl.toString();
-     logo.classList.remove('hidden');
-     document.getElementById('logoPlaceholder').classList.add('hidden');
+     logo.onload = () => {
+      logo.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+     };
+
      logo.onerror = () => {
       logo.classList.add('hidden');
-      document.getElementById('logoPlaceholder').classList.remove('hidden');
+      placeholder.classList.remove('hidden');
      };
+
+     logo.src = logoUrl.toString();
     }
+
    } catch (_) {
     console.warn('Invalid business logo URL.');
    }
   }
 
+  /* Business contact details */
   const meta = [];
+
   if (data.address) meta.push(data.address);
   if (data.phone) meta.push(data.phone);
+
   document.getElementById('businessMeta').textContent = meta.join('  •  ');
 
-  if (data.google_review_url && isAllowedGoogleReviewUrl(data.google_review_url)) {
+  /* Google URL */
+  googleReviewUrl = '';
+
+  if (data.google_review_url &&
+      isAllowedGoogleReviewUrl(data.google_review_url)) {
    googleReviewUrl = new URL(data.google_review_url).toString();
-  } else {
-   googleReviewUrl = '';
   }
+
   setGoogleButtonReady(false);
 
-  document.documentElement.style.setProperty(
-   '--theme-accent',
-   /^#[0-9a-f]{3,8}$/i.test(data.theme_color || '') ? data.theme_color : '#45172d'
-  );
+  /* Business theme color: applied after design defaults */
+  const businessColor = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(
+   String(data.theme_color || '')
+  ) ? data.theme_color : null;
+
+  if (businessColor) {
+   document.documentElement.style.setProperty(
+    '--theme-accent',
+    businessColor
+   );
+
+   document.documentElement.style.setProperty('--wine', businessColor);
+  }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  if (metaTheme && businessColor) {
+   metaTheme.content = businessColor;
+  }
 
   pageMessage.classList.add('hidden');
   pageContent.classList.remove('hidden');
@@ -621,68 +756,111 @@ async function loadPage() {
  }
 }
 
+/* Load each language independently */
 async function generateReviewSuggestions() {
  allReviewSuggestions = [];
  displayedSuggestionsCount = 0;
+
  suggestionList.replaceChildren();
+
+ const moreButtonOld = document.getElementById('moreSuggestionsButton');
+
+ if (moreButtonOld) moreButtonOld.remove();
 
  const loading = document.createElement('div');
  loading.className = 'helper';
  loading.textContent = 'Loading Hindi, English and Hinglish review ideas...';
  suggestionList.appendChild(loading);
 
- try {
-  const languages = ['Hindi', 'English', 'Hinglish'];
+ const languages = ['Hindi', 'English', 'Hinglish'];
 
-  const results = await Promise.all(
-   languages.map(language =>
-    db.rpc('get_public_review_suggestions_all', {
+ try {
+  const requests = languages.map(async language => {
+   const result = await db.rpc(
+    'get_public_review_suggestions_all',
+    {
      p_slug: slug,
      p_language: language
-    })
-   )
-  );
+    }
+   );
+
+   if (result.error) {
+    console.error(language + ' suggestions error:', result.error);
+    return {language, rows: []};
+   }
+
+   const rows = Array.isArray(result.data)
+    ? result.data
+    : result.data && typeof result.data === 'object'
+     ? [result.data]
+     : [];
+
+   return {language, rows};
+  });
+
+  const results = await Promise.all(requests);
 
   const combinedRows = [];
 
-  results.forEach((result, index) => {
-   if (result.error) throw result.error;
-
-   (Array.isArray(result.data) ? result.data : []).forEach(row => {
+  results.forEach(result => {
+   result.rows.forEach(row => {
     combinedRows.push({
      suggestion_text: row.suggestion_text,
-     language: row.language || languages[index]
+     language: row.language || result.language
     });
    });
   });
 
   allReviewSuggestions = prepareBalancedRandomSuggestions(combinedRows);
+
   suggestionList.replaceChildren();
 
   if (!allReviewSuggestions.length) {
    const empty = document.createElement('div');
    empty.className = 'helper';
-   empty.textContent = 'Review ideas are not available yet. You can still write your own honest review below.';
+   empty.textContent =
+    'Review ideas are not available yet. You can still write your own honest review below.';
+
    suggestionList.appendChild(empty);
    return;
   }
 
   renderNextSuggestionBatch();
 
+  const availableLanguages = new Set(
+   allReviewSuggestions.map(item => item.language)
+  );
+
+  if (availableLanguages.size < 3) {
+   const note = document.createElement('div');
+   note.className = 'helper';
+   note.textContent =
+    'Some language review ideas are temporarily unavailable. Available ideas are shown below.';
+
+   suggestionList.appendChild(note);
+  }
+
  } catch (error) {
   console.error('Growvia suggestions error:', error);
+
   suggestionList.replaceChildren();
 
   const message = document.createElement('div');
   message.className = 'helper';
-  message.textContent = 'Review ideas could not load right now. You can still write your own honest review below.';
+  message.textContent =
+   'Review ideas could not load right now. You can still write your own honest review below.';
+
   suggestionList.appendChild(message);
  }
 }
 
+/* Render next three suggestions; replace previous batch */
 function renderNextSuggestionBatch() {
  const start = displayedSuggestionsCount;
- const end = Math.min(start + SUGGESTIONS_PER_PAGE, allReviewSuggestions.length);
+ const end = Math.min(
+  start + SUGGESTIONS_PER_PAGE,
+  allReviewSuggestions.length
+ );
 
  suggestionList.replaceChildren();
 
@@ -695,8 +873,11 @@ function renderNextSuggestionBatch() {
   item.setAttribute('aria-pressed', 'false');
 
   const label = document.createElement('small');
-  label.textContent = 'REVIEW IDEA ' +
-   String(index + 1).padStart(2, '0') + ' · ' +
+
+  label.textContent =
+   'REVIEW IDEA ' +
+   String(index + 1).padStart(2, '0') +
+   ' · ' +
    suggestion.language.toUpperCase();
 
   const preview = document.createElement('span');
@@ -706,7 +887,10 @@ function renderNextSuggestionBatch() {
 
   item.addEventListener('click', () => {
    feedback.value = suggestion.suggestion_text;
-   feedback.dispatchEvent(new Event('input', {bubbles:true}));
+
+   feedback.dispatchEvent(
+    new Event('input', {bubbles: true})
+   );
 
    document.querySelectorAll('.suggestion.selected').forEach(card => {
     card.classList.remove('selected');
@@ -717,7 +901,10 @@ function renderNextSuggestionBatch() {
    item.setAttribute('aria-pressed', 'true');
 
    feedback.focus();
-   feedback.scrollIntoView({behavior:'smooth', block:'center'});
+   feedback.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+   });
   });
 
   suggestionList.appendChild(item);
@@ -733,10 +920,12 @@ function renderNextSuggestionBatch() {
    moreButton.type = 'button';
    moreButton.id = 'moreSuggestionsButton';
    moreButton.className = 'more-suggestions-btn';
+
    moreButton.addEventListener('click', renderNextSuggestionBatch);
   }
 
   suggestionList.parentElement.appendChild(moreButton);
+
   moreButton.hidden = false;
   moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓';
 
@@ -745,77 +934,118 @@ function renderNextSuggestionBatch() {
  }
 }
 
+/* Review text changed */
 feedback.addEventListener('input', () => {
  const text = feedback.value.trim();
+
  const valid = text.length >= 10 && text.length <= 2000;
 
- feedback.classList.toggle('invalid', text.length > 0 && !valid);
+ feedback.classList.toggle(
+  'invalid',
+  text.length > 0 && !valid
+ );
+
  copyButton.hidden = text.length === 0;
  copyButton.disabled = !valid;
  copyButton.textContent = 'COPY REVIEW';
 
  copiedReviewText = '';
+
  setGoogleButtonReady(false);
 
  if (text.length > 0 && !valid) {
-  showStatus('Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।', 'error');
+  showStatus(
+   'Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।',
+   'error'
+  );
  } else {
   statusMessage.className = 'status';
  }
 });
 
+/* Copy review */
 copyButton.addEventListener('click', async () => {
  const text = feedback.value.trim();
 
  if (text.length < 10 || text.length > 2000) {
-  showStatus('Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।', 'error');
+  showStatus(
+   'Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।',
+   'error'
+  );
+
   feedback.focus();
   return;
  }
 
+ let copied = false;
+
  try {
   if (navigator.clipboard && window.isSecureContext) {
    await navigator.clipboard.writeText(text);
-  } else {
-   throw new Error('Clipboard API unavailable');
+   copied = true;
   }
+ } catch (error) {
+  console.warn('Clipboard API failed:', error);
+ }
 
- } catch (_) {
+ /* Fallback for browsers without Clipboard API */
+ if (!copied) {
   feedback.focus();
   feedback.select();
 
-  let copied = false;
   try {
    copied = document.execCommand('copy');
-  } catch (error) {
+  } catch (_) {
    copied = false;
   }
+ }
 
-  if (!copied) {
-   showStatus('Review select कर दिया है। अब Ctrl+C दबाकर copy करें।', 'error');
-   return;
-  }
+ if (!copied) {
+  showStatus(
+   'Review select कर दिया है। अब Ctrl+C दबाकर copy करें।',
+   'error'
+  );
+
+  return;
  }
 
  copiedReviewText = text;
+
  copyButton.textContent = 'COPIED ✓';
+
  setGoogleButtonReady(Boolean(googleReviewUrl));
 
  if (googleReviewUrl) {
-  showStatus('Review copy हो गया है। अब Share on Google पर क्लिक करके वहाँ paste करें।', 'success');
+  showStatus(
+   'Review copy हो गया है। अब Share on Google पर क्लिक करके वहाँ paste करें।',
+   'success'
+  );
  } else {
-  showStatus('Review copy हो गया है, लेकिन इस पेज का Google Review link उपलब्ध नहीं है।', 'success');
+  showStatus(
+   'Review copy हो गया है, लेकिन इस पेज का Google Review link उपलब्ध नहीं है।',
+   'success'
+  );
  }
 });
 
+/* Prevent Google action unless current text has been copied */
 googleButton.addEventListener('click', event => {
- if (!googleReviewUrl || !copiedReviewText || copiedReviewText !== feedback.value.trim()) {
+ const currentText = feedback.value.trim();
+
+ if (
+  !googleReviewUrl ||
+  !copiedReviewText ||
+  copiedReviewText !== currentText
+ ) {
   event.preventDefault();
+
   setGoogleButtonReady(false);
+
   showStatus('पहले अपना review copy करें।', 'error');
  }
 });
 
+/* Start */
 loadPage();
 </script>
 </body>
