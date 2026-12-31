@@ -11,1376 +11,810 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --wine:#45172d;
-  --wine2:#702c49;
-  --gold:#c9a76a;
-  --gold-light:#ead9b7;
-  --cream:#faf6ef;
-  --paper:#fffdf9;
-  --ink:#34242b;
-  --muted:#887a7c;
-  --line:#eee5da;
-  --shadow:0 24px 70px rgba(54,24,39,.10);
+:root{
+ --wine:#45172d;--wine2:#702c49;--gold:#c9a76a;
+ --cream:#faf6ef;--paper:#fffdf9;--ink:#34242b;
+ --muted:#887a7c;--line:#eee5da;
+ --theme-font:'DM Sans',sans-serif;
+ --theme-heading:'Cormorant Garamond',serif;
+ --theme-accent:#45172d;--theme-text:#34242b;
+ --theme-surface:#fffdf9;--theme-page-bg:#faf6ef;
+ --theme-radius:22px;--theme-card-radius:16px;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  font-family:'DM Sans',sans-serif;
-  color:var(--ink);
-  background:
-    radial-gradient(ellipse at 10% 10%,rgba(201,167,106,.14),transparent 35%),
-    radial-gradient(ellipse at 90% 80%,rgba(112,44,73,.09),transparent 38%),
-    var(--cream);
+ margin:0;min-height:100vh;font-family:var(--theme-font);
+ color:var(--theme-text);
+ background:radial-gradient(ellipse at 10% 10%,rgba(201,167,106,.14),transparent 35%),var(--theme-page-bg);
 }
-button,input,textarea,select{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 .page-shell{max-width:1120px;margin:auto;padding:28px 22px 55px}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:8px 4px 22px;
-}
-.brand-mini{
-  color:var(--wine);font-size:13px;font-weight:700;
-  letter-spacing:3px;text-transform:uppercase;
-}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 22px}
+.brand-mini{color:var(--theme-accent);font-size:13px;font-weight:800;letter-spacing:3px}
 .powered{font-size:10px;color:#a3948b;letter-spacing:2px}
-.main-card{
-  background:var(--paper);border:1px solid rgba(201,167,106,.34);
-  border-radius:26px;overflow:hidden;box-shadow:var(--shadow);
-}
-.hero{
-  position:relative;text-align:center;padding:60px 25px 46px;
-  background:
-    radial-gradient(circle at 50% 0%,rgba(255,255,255,.14),transparent 45%),
-    linear-gradient(135deg,#351326,#542039 55%,#6c344d);
-  color:white;overflow:hidden;
-}
-.hero:before,.hero:after{
-  content:"";position:absolute;width:230px;height:230px;
-  border:1px solid rgba(234,217,183,.20);border-radius:50%;
-}
+.main-card{background:var(--theme-surface);border:1px solid rgba(201,167,106,.34);border-radius:var(--theme-radius);overflow:hidden;box-shadow:0 24px 70px rgba(54,24,39,.10)}
+.hero{position:relative;text-align:center;padding:60px 25px 46px;background:linear-gradient(135deg,#351326,#542039 55%,#6c344d);color:white;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(234,217,183,.2);border-radius:50%}
 .hero:before{top:-155px;left:-90px}
 .hero:after{bottom:-175px;right:-80px}
 .hero-inner{position:relative;z-index:1}
-.logo-frame{
-  width:94px;height:94px;border-radius:50%;
-  border:1px solid var(--gold);padding:5px;
-  margin:0 auto 18px;background:rgba(255,255,255,.08);
-}
+.logo-frame{width:94px;height:94px;border-radius:50%;border:1px solid var(--gold);padding:5px;margin:0 auto 18px;background:rgba(255,255,255,.08)}
 .logo-frame img{width:100%;height:100%;object-fit:contain;border-radius:50%}
-.logo-placeholder{
-  width:100%;height:100%;display:grid;place-items:center;
-  font-family:'Cormorant Garamond',serif;font-size:37px;color:var(--gold-light);
-}
-.eyebrow{
-  font-size:10px;letter-spacing:4px;text-transform:uppercase;
-  color:var(--gold-light);margin-bottom:10px;
-}
-.business-name{
-  font:600 clamp(34px,6vw,54px)/1.05 'Cormorant Garamond',serif;
-  margin:0;color:#fff;
-}
+.logo-placeholder{width:100%;height:100%;display:grid;place-items:center;font-family:var(--theme-heading);font-size:37px;color:#ead9b7}
+.hidden{display:none!important}
+.eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#ead9b7;margin-bottom:10px}
+.business-name{font:600 clamp(34px,6vw,54px)/1.05 var(--theme-heading);margin:0;color:white}
 .hero-line{width:56px;height:1px;background:var(--gold);margin:20px auto}
-.hero-description{
-  max-width:480px;margin:auto;color:#eadde1;
-  font-size:13px;line-height:1.9;
-}
-.business-meta{
-  margin-top:20px;color:#e9d8dd;font-size:11px;line-height:1.8;
-}
+.hero-description{max-width:480px;margin:auto;color:#eadde1;font-size:13px;line-height:1.9}
+.business-meta{margin-top:20px;color:#e9d8dd;font-size:11px;line-height:1.8}
 .content{max-width:720px;margin:auto;padding:42px 35px 45px}
 .section-heading{text-align:center;margin-bottom:28px}
-.kicker{
-  color:#a07b48;font-size:10px;letter-spacing:3px;
-  text-transform:uppercase;font-weight:700;
-}
-.section-heading h2{
-  font:600 clamp(31px,5vw,42px)/1.1 'Cormorant Garamond',serif;
-  color:var(--wine);margin:10px 0;
-}
+.kicker{color:#a07b48;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+.section-heading h2{font:600 clamp(31px,5vw,42px)/1.1 var(--theme-heading);color:var(--theme-accent);margin:10px 0}
 .section-heading p{color:var(--muted);font-size:12px;line-height:1.8;margin:0}
-.form-section{
-  padding:24px;background:#fff;border:1px solid var(--line);
-  border-radius:17px;margin-top:17px;
-}
-.field-label{
-  display:block;color:var(--wine);font-size:11px;
-  letter-spacing:1px;font-weight:700;margin-bottom:11px;
-}
-.optional{color:#a99b99;font-weight:400;letter-spacing:0}
-input,textarea,select{
-  width:100%;border:1px solid #e8ded5;border-radius:10px;
-  background:#fffdfa;padding:14px 15px;color:var(--ink);
-  outline:none;font-size:13px;transition:.2s;
-}
-input:focus,textarea:focus,select:focus{
-  border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,167,106,.13);
-}
+.form-section{padding:24px;background:#fff;border:1px solid var(--line);border-radius:var(--theme-card-radius);margin-top:17px}
+.field-label{display:block;color:var(--theme-accent);font-size:11px;letter-spacing:1px;font-weight:700;margin-bottom:11px}
+input,textarea{width:100%;border:1px solid #e8ded5;border-radius:10px;background:#fffdfa;padding:14px 15px;color:var(--ink);outline:none;font-size:16px;transition:.2s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,167,106,.13)}
 textarea{min-height:125px;resize:vertical;line-height:1.8}
-.stars{
-  display:flex;justify-content:center;gap:13px;
-  padding:8px 0 3px;
-}
-.star{
-  border:0;background:transparent;padding:0;
-  font-size:43px;color:#e5ded6;transition:transform .2s,color .2s;
-}
-.star:hover{transform:scale(1.16)}
-.star.active{color:var(--gold);text-shadow:0 4px 12px rgba(201,167,106,.24)}
-.rating-text{text-align:center;color:#9a8587;font-size:11px;min-height:19px}
-.suggestions{
-  display:grid;grid-template-columns:1fr;gap:9px;
-}
-.suggestion{
-  display:block;width:100%;text-align:left;border:1px solid #eadfce;
-  background:#fffaf2;border-radius:13px;padding:16px;color:#4b3a30;
-  font-size:16px;line-height:1.7;white-space:normal;transition:.2s;
-}
-.suggestion:focus-visible{outline:3px solid rgba(201,167,106,.45);outline-offset:3px}
-.suggestion.selected{border-color:var(--gold);background:#f8f0e2;box-shadow:0 0 0 2px rgba(201,167,106,.12)}
-.copy-review-btn{
-  display:inline-block;margin-top:12px;padding:10px 17px;border:1px solid var(--gold);
-  border-radius:9px;background:#fffaf2;color:var(--wine);font-size:12px;font-weight:700;
-}
-.copy-review-btn:hover{background:var(--wine);color:#fff}
-.copy-review-btn[hidden]{display:none}
-.suggestion:hover{border-color:var(--gold);background:#f8f0e2}
-.more-suggestions-btn{display:block;margin:14px auto 0;padding:11px 20px;border:1px solid var(--gold);border-radius:999px;background:#fffaf2;color:var(--wine);font-size:11px;font-weight:700;letter-spacing:.5px;transition:.2s}
-.more-suggestions-btn:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
-.more-suggestions-btn:focus-visible{outline:3px solid rgba(201,167,106,.45);outline-offset:3px}
+.suggestions{display:grid;grid-template-columns:1fr;gap:9px}
+.suggestion{display:block;width:100%;text-align:left;border:1px solid #eadfce;background:#fffaf2;border-radius:13px;padding:16px;color:#30252a;font-size:16px;line-height:1.8;font-weight:500;white-space:normal;transition:.2s}
+.suggestion:hover,.suggestion.selected{border-color:var(--theme-accent);background:#f8f0e2}
+.suggestion:focus-visible,.more-suggestions-btn:focus-visible{outline:3px solid rgba(201,167,106,.45);outline-offset:3px}
+.suggestion small{display:block;color:#76552e;font-weight:700;font-size:11px;letter-spacing:.8px;margin-bottom:5px}
+.helper{font-size:12px;color:#62585b;line-height:1.75;margin-top:9px}
+.more-suggestions-btn{display:block;margin:14px auto 0;padding:11px 20px;border:1px solid var(--theme-accent);border-radius:999px;background:#fffaf2;color:var(--theme-accent);font-size:12px;font-weight:700;min-height:44px}
+.more-suggestions-btn:hover{background:var(--theme-accent);color:white}
 .more-suggestions-btn[hidden]{display:none}
-.ai-results{margin-top:10px}
-.suggestion small{
-  display:block;color:#aa8b5b;font-weight:700;
-  font-size:9px;letter-spacing:1px;margin-bottom:5px;
-}
-.helper{font-size:10px;color:#a09291;line-height:1.7;margin-top:9px}
-.primary-btn{
-  width:100%;padding:16px;border:1px solid var(--gold);
-  border-radius:10px;background:linear-gradient(110deg,#42162c,#682a46);
-  color:white;font-size:11px;font-weight:700;letter-spacing:2px;
-  box-shadow:0 8px 22px rgba(69,23,45,.15);transition:.2s;
-}
-.primary-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(69,23,45,.22)}
-.primary-btn:disabled{opacity:.6;cursor:wait;transform:none}
-.divider{
-  display:flex;align-items:center;gap:14px;
-  color:#ad987d;font-size:10px;letter-spacing:2px;margin:28px 0;
-}
+.copy-review-btn{display:inline-block;margin-top:12px;padding:12px 19px;border:1px solid var(--gold);border-radius:9px;background:#fffaf2;color:var(--wine);font-size:12px;font-weight:700}
+.copy-review-btn:hover{background:var(--wine);color:white}
+.copy-review-btn[hidden]{display:none}
+.copy-review-btn:disabled{opacity:.55;cursor:not-allowed}
+#feedback.invalid{border-color:#c64b4b;box-shadow:0 0 0 3px rgba(198,75,75,.1)}
+.divider{display:flex;align-items:center;gap:14px;color:#ad987d;font-size:10px;letter-spacing:2px;margin:28px 0}
 .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
-.google-card{
-  border:1px solid #e8dfd4;border-radius:16px;padding:23px;
-  text-align:center;background:linear-gradient(145deg,#fff,#fbf7f0);
-}
-.google-symbol{
-  font-size:24px;font-weight:700;
-  background:conic-gradient(#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);
-  background-clip:text;-webkit-background-clip:text;color:transparent;
-}
-.google-card h3{
-  font:600 25px 'Cormorant Garamond',serif;color:var(--wine);margin:8px 0;
-}
+.google-card{border:1px solid #e8dfd4;border-radius:16px;padding:23px;text-align:center;background:linear-gradient(145deg,#fff,#fbf7f0)}
+.google-card h3{font:600 25px var(--theme-heading);color:var(--theme-accent);margin:8px 0}
 .google-card p{font-size:11px;color:var(--muted);line-height:1.7}
-.google-btn{
-  display:inline-block;text-decoration:none;margin-top:8px;
-  background:#fff;border:1px solid #d8c49f;color:var(--wine);
-  border-radius:9px;padding:13px 22px;font-size:10px;
-  font-weight:700;letter-spacing:1px;transition:.2s;
-}
-.google-btn:hover{background:#f7eddd;transform:translateY(-2px)}
-.status{
-  display:none;padding:13px 15px;border-radius:10px;
-  margin-bottom:15px;font-size:12px;line-height:1.6;
-}
+.google-btn{display:inline-block;text-decoration:none;margin-top:8px;background:#fff;border:1px solid #d8c49f;color:var(--wine);border-radius:9px;padding:13px 22px;font-size:11px;font-weight:700;letter-spacing:1px;transition:.2s}
+.google-btn:hover{background:#f7eddd}
+.google-btn.is-disabled{opacity:.45;cursor:not-allowed;pointer-events:none;background:#eee;color:#777;border-color:#ddd}
+.status{display:none;padding:13px 15px;border-radius:10px;margin-bottom:15px;font-size:12px;line-height:1.6}
 .status.error{display:block;background:#fff0ef;color:#a33232}
 .status.success{display:block;background:#edf7ef;color:#28623c}
 .footer{text-align:center;padding:25px 10px 0;color:#a09291;font-size:10px;line-height:2}
-.footer strong{color:var(--wine);letter-spacing:2px}
-.hidden{display:none!important}
-@media(max-width:600px){
-  .page-shell{padding:10px 10px 30px}
-  .topbar{padding:12px 5px 16px}
-  .main-card{border-radius:19px}
-  .hero{padding:42px 17px 35px}
-  .content{padding:29px 15px 30px}
-  .form-section{padding:18px 15px}
-  .star{font-size:39px}
-  .powered{font-size:9px}
-}
+.footer strong{color:var(--theme-accent);letter-spacing:2px}
 
-/* Complete business themes: each theme changes typography, layout, surfaces and details. */
-:root{--theme-font:'DM Sans',sans-serif;--theme-heading:'Cormorant Garamond',serif;--theme-radius:22px;--theme-card-radius:16px;--theme-shadow:0 24px 70px rgba(25,35,55,.10);--theme-page-bg:var(--cream);--theme-surface:#fff;--theme-text:var(--ink);--theme-accent:var(--wine);--theme-hero-color:#45172d;--theme-pattern:none}
-body{font-family:var(--theme-font);background:var(--theme-pattern),var(--theme-page-bg);color:var(--theme-text)}
-.business-name,.section-heading h2,.google-card h3{font-family:var(--theme-heading)}
-.hero{background-color:var(--theme-hero-color)}
-.main-card{border-radius:var(--theme-radius);box-shadow:var(--theme-shadow);background:var(--theme-surface)}
-.form-section,.google-card{border-radius:var(--theme-card-radius)}
-.field-label{color:var(--theme-accent)}
-.primary-btn{background:var(--theme-accent);border-color:var(--theme-accent)}
-.more-suggestions-btn{border-color:var(--theme-accent)}
-.star.active{color:var(--theme-accent)}
-/* Clinic / professional */
-.design-classic,.design-corporate,.design-sky{--theme-font:'DM Sans',sans-serif;--theme-heading:'DM Sans',sans-serif;--theme-radius:14px;--theme-card-radius:12px;--theme-page-bg:#f2f7fb;--theme-pattern:radial-gradient(circle at 8% 12%,rgba(60,140,190,.10),transparent 28%)}
+/* 20 design themes */
+.design-classic{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif;--theme-page-bg:#f2f7fb;--theme-radius:14px;--theme-card-radius:12px}
 .design-classic .hero{background:linear-gradient(135deg,#123c65,#1976a8)}
-.design-corporate .hero{background:linear-gradient(135deg,#12334d,#27627c);text-align:left;padding-left:clamp(25px,8vw,100px)}
-.design-corporate .hero-inner{max-width:760px;margin:auto}
-.design-sky .hero{background:linear-gradient(135deg,#4c9ed0,#245a92)}
-.design-classic .main-card,.design-sky .main-card{border:1px solid #d6e5ef}
-.design-corporate .main-card{border-top:6px solid #287c9d}
-/* Luxury / editorial */
-.design-dark,.design-charcoal,.design-burgundy,.design-royal{--theme-font:'DM Sans',sans-serif;--theme-heading:'Cormorant Garamond',serif;--theme-radius:4px;--theme-card-radius:4px;--theme-page-bg:#111827;--theme-shadow:0 25px 80px rgba(0,0,0,.28)}
-.design-dark .main-card,.design-charcoal .main-card,.design-burgundy .main-card,.design-royal .main-card{background:#172033;border-color:#45516a;color:#f4f0e8}
-.design-dark .hero{background:linear-gradient(135deg,#101b30,#243b5d)}
-.design-charcoal .hero{background:linear-gradient(135deg,#171717,#454545)}
-.design-burgundy .hero{background:linear-gradient(135deg,#3a1028,#7d294c)}
-.design-royal .hero{background:linear-gradient(135deg,#26134b,#6543a6)}
-.design-dark .content,.design-charcoal .content,.design-burgundy .content,.design-royal .content{color:#f4f0e8}
-.design-dark .form-section,.design-charcoal .form-section,.design-burgundy .form-section,.design-royal .form-section,.design-dark .google-card,.design-charcoal .google-card,.design-burgundy .google-card,.design-royal .google-card{background:#202d43;border-color:#46536a}
-.design-dark .field-label,.design-charcoal .field-label,.design-burgundy .field-label,.design-royal .field-label,.design-dark .section-heading h2,.design-charcoal .section-heading h2,.design-burgundy .section-heading h2,.design-royal .section-heading h2{color:#f0d7a5}
-.design-dark input,.design-dark textarea,.design-dark select,.design-charcoal input,.design-charcoal textarea,.design-charcoal select,.design-burgundy input,.design-burgundy textarea,.design-burgundy select,.design-royal input,.design-royal textarea,.design-royal select{background:#101a2b;color:#fff;border-color:#526079}
-.design-dark .suggestion,.design-charcoal .suggestion,.design-burgundy .suggestion,.design-royal .suggestion{background:#26364e;color:#f4e8d2;border-color:#526079}
-.design-dark .google-card h3,.design-charcoal .google-card h3,.design-burgundy .google-card h3,.design-royal .google-card h3{color:#f0d7a5}
-/* Creative / gradient / glass */
-.design-gradient,.design-glass,.design-sunset{--theme-font:'DM Sans',sans-serif;--theme-heading:'Cormorant Garamond',serif;--theme-radius:30px;--theme-card-radius:22px;--theme-page-bg:#f3f0ff;--theme-pattern:radial-gradient(circle at 90% 8%,rgba(124,93,220,.16),transparent 30%)}
-.design-gradient .hero{background:linear-gradient(130deg,#7356d8,#32245e 58%,#172a55)}
-.design-gradient .main-card{border:0}
-.design-glass .main-card{background:rgba(255,255,255,.78);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8)}
-.design-glass .hero{background:linear-gradient(135deg,#173f68,#6a8eb4)}
-.design-sunset .hero{background:linear-gradient(135deg,#ef7b42,#9c3c55)}
-/* Minimal / modern */
-.design-minimal,.design-cream,.design-earthy{--theme-font:'DM Sans',sans-serif;--theme-heading:'DM Sans',sans-serif;--theme-radius:6px;--theme-card-radius:6px;--theme-page-bg:#f7f5f0;--theme-shadow:none}
-.design-minimal .main-card{border:1px solid #e4e4e4;box-shadow:none}
-.design-minimal .hero{background:#fff;color:#202020;border-bottom:1px solid #e5e5e5;text-align:left;padding-left:clamp(25px,8vw,100px)}
-.design-minimal .business-name,.design-minimal .hero-description,.design-minimal .business-meta{color:#202020}
-.design-minimal .eyebrow{color:#555}
-.design-minimal .form-section{border:0;border-bottom:1px solid #eee;background:transparent}
-.design-cream .hero{background:linear-gradient(135deg,#eee2c9,#d7c19a);color:#453a2b}
-.design-cream .business-name,.design-cream .hero-description,.design-cream .business-meta{color:#453a2b}
-.design-earthy .hero{background:linear-gradient(135deg,#65452e,#a47b50)}
-/* Fresh / nature */
-.design-fresh,.design-teal,.design-ocean{--theme-font:'DM Sans',sans-serif;--theme-heading:'DM Sans',sans-serif;--theme-radius:24px;--theme-card-radius:18px;--theme-page-bg:#eef8f3;--theme-pattern:radial-gradient(circle at 12% 10%,rgba(36,151,113,.13),transparent 30%)}
-.design-fresh .hero{background:linear-gradient(135deg,#168c67,#155c54)}
-.design-teal .hero{background:linear-gradient(135deg,#087f83,#164c63)}
-.design-ocean .hero{background:linear-gradient(135deg,#087f9d,#164b75)}
-.design-fresh .main-card,.design-teal .main-card,.design-ocean .main-card{border-color:#b9dfd0}
-/* Ladies / beauty / boutique */
-.design-soft,.design-blush,.design-lavender,.design-rose{--theme-font:'DM Sans',sans-serif;--theme-heading:'Cormorant Garamond',serif;--theme-radius:28px;--theme-card-radius:20px;--theme-page-bg:#fff4f5;--theme-pattern:radial-gradient(circle at 10% 8%,rgba(218,151,171,.18),transparent 32%),radial-gradient(circle at 90% 85%,rgba(201,167,106,.12),transparent 30%)}
-.design-soft .hero{background:linear-gradient(135deg,#fff0f2,#f4dce4);color:#593847}
-.design-blush .hero{background:linear-gradient(135deg,#f4d7df,#d99cac);color:#593847}
-.design-lavender .hero{background:linear-gradient(135deg,#eee5fb,#cbb9e8);color:#49375e}
-.design-rose .hero{background:linear-gradient(135deg,#f8e4e8,#d9a6b4);color:#613846}
-.design-soft .business-name,.design-soft .hero-description,.design-soft .business-meta,.design-blush .business-name,.design-blush .hero-description,.design-blush .business-meta,.design-lavender .business-name,.design-lavender .hero-description,.design-lavender .business-meta,.design-rose .business-name,.design-rose .hero-description,.design-rose .business-meta{color:inherit}
-.design-soft .eyebrow,.design-blush .eyebrow,.design-lavender .eyebrow,.design-rose .eyebrow{color:#8a5268}
-.design-blush .main-card,.design-rose .main-card{border-color:#e7bdc9}
-.design-lavender .main-card{border-color:#d7c6ef}
-/* Shared business-specific details */
-.design-corporate .logo-frame,.design-minimal .logo-frame{border-radius:12px}
-.design-blush .logo-frame,.design-rose .logo-frame,.design-soft .logo-frame{border-radius:28px}
-.design-dark .logo-frame,.design-charcoal .logo-frame{border-radius:12px;border-color:#d0b16f}
-.design-minimal .suggestion,.design-corporate .suggestion{border-radius:6px}
-.design-gradient .suggestion,.design-glass .suggestion,.design-soft .suggestion,.design-blush .suggestion,.design-lavender .suggestion,.design-rose .suggestion{border-radius:18px}
-.design-dark .section-heading p,.design-charcoal .section-heading p,.design-burgundy .section-heading p,.design-royal .section-heading p{color:#c3cad5}
-
-
-/* Individual theme identities: each initial design has its own composition, not only a palette. */
-.design-classic{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif}
-.design-classic .hero{padding:48px 24px 38px;text-align:center}
-.design-classic .logo-frame{width:78px;height:78px;border-radius:18px}
-.design-classic .content{max-width:760px;padding-top:34px}
-.design-classic .section-heading{padding:16px 18px;border-bottom:2px solid #dceaf3}
 .design-classic .form-section{border-left:4px solid #287c9d}
 
-.design-dark{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-dark .hero{text-align:left;padding:70px clamp(25px,9vw,110px) 58px}
-.design-dark .hero-inner{max-width:760px;margin:auto}
-.design-dark .hero-line{margin-left:0}
-.design-dark .content{max-width:800px}
-.design-dark .form-section{background:#202d43;border-color:#43516a}
-.design-dark .field-label{color:#e8d3a9}
-
-.design-gradient{--theme-font:'Poppins',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-gradient .hero{padding:76px 25px 65px;background:linear-gradient(125deg,#7254dc,#30245d 55%,#172a55)}
-.design-gradient .logo-frame{width:108px;height:108px;border-radius:32px;transform:rotate(-4deg)}
-.design-gradient .main-card{border:0}
-.design-gradient .content{max-width:780px}
-.design-gradient .form-section{border:0;box-shadow:0 12px 35px rgba(69,54,130,.10)}
-
-.design-soft{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-soft .hero{text-align:left;padding:48px clamp(22px,8vw,90px) 42px}
-.design-soft .hero-inner{max-width:760px;margin:auto}
-.design-soft .logo-frame{margin-left:0;border-radius:26px}
-.design-soft .hero-line{margin-left:0}
-.design-soft .content{max-width:760px}
-.design-soft .form-section{box-shadow:0 12px 35px rgba(171,111,134,.08)}
-
-.design-corporate{--theme-font:'Montserrat',sans-serif;--theme-heading:'Montserrat',sans-serif}
-.design-corporate .hero{padding:38px 30px;text-align:left}
-.design-corporate .hero-inner{display:grid;grid-template-columns:92px 1fr;column-gap:22px;align-items:center;max-width:850px;margin:auto}
-.design-corporate .logo-frame{grid-row:1/6;margin:0}
-.design-corporate .hero-line{display:none}
-.design-corporate .business-meta{margin-top:8px}
-.design-corporate .content{max-width:850px}
-.design-corporate .form-section{border-radius:8px;box-shadow:none}
-
-.design-fresh{--theme-font:'Nunito',sans-serif;--theme-heading:'Nunito',sans-serif}
-.design-fresh .hero{padding:62px 25px 52px;background:linear-gradient(145deg,#168c67,#155c54)}
-.design-fresh .logo-frame{border-radius:28px;border:3px solid rgba(255,255,255,.6)}
-.design-fresh .main-card{border:2px solid #b9dfd0}
-.design-fresh .section-heading h2{font-weight:800}
-.design-fresh .form-section{border-radius:24px;background:#f7fffb}
-
-.design-glass{--theme-font:'Manrope',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-glass .hero{padding:70px 25px 60px;background:linear-gradient(135deg,#173f68,#6a8eb4)}
-.design-glass .main-card{backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75)}
-.design-glass .form-section,.design-glass .google-card{background:rgba(255,255,255,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9)}
-.design-glass .suggestion{background:rgba(255,255,255,.72);backdrop-filter:blur(8px)}
-
-.design-minimal{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif}
-.design-minimal .hero{padding:40px clamp(22px,9vw,110px);text-align:left}
-.design-minimal .hero-inner{max-width:780px;margin:auto}
-.design-minimal .logo-frame{margin-left:0;width:64px;height:64px}
-.design-minimal .hero-line{margin-left:0}
-.design-minimal .content{max-width:780px;padding-top:25px}
-.design-minimal .section-heading{text-align:left}
-.design-minimal .form-section{padding:28px 8px}
-
-.design-royal{--theme-font:'Lora',serif;--theme-heading:'Playfair Display',serif}
-.design-royal .hero{padding:76px 25px 64px;background:linear-gradient(135deg,#26134b,#6543a6)}
-.design-royal .logo-frame{border-radius:8px;border:2px double #d7bf83}
-.design-royal .main-card{border:3px double #a98bce}
-.design-royal .section-heading h2{letter-spacing:.02em}
-.design-royal .form-section{border:1px solid #6d5792;background:#211a36}
-
-.design-ocean{--theme-font:'Nunito',sans-serif;--theme-heading:'Manrope',sans-serif}
-.design-ocean .hero{padding:52px 25px 70px;background:linear-gradient(145deg,#087f9d,#164b75);clip-path:polygon(0 0,100% 0,100% 92%,50% 100%,0 92%)}
-.design-ocean .logo-frame{border-radius:22px;background:rgba(255,255,255,.14)}
-.design-ocean .content{padding-top:30px}
-.design-ocean .form-section{border-radius:24px;border-color:#b8dce4}
-
-.design-sunset{--theme-font:'Poppins',sans-serif;--theme-heading:'Lora',serif}
-.design-sunset .hero{padding:74px 25px 55px;background:linear-gradient(120deg,#ef7b42,#9c3c55)}
-.design-sunset .hero:before,.design-sunset .hero:after{width:280px;height:280px;border-width:14px;opacity:.12}
-.design-sunset .logo-frame{border-radius:10px;transform:rotate(3deg)}
-.design-sunset .section-heading{text-align:left}
-.design-sunset .content{max-width:820px}
-
-.design-earthy{--theme-font:'Lora',serif;--theme-heading:'Lora',serif}
-.design-earthy .hero{padding:50px 30px;text-align:left;background:linear-gradient(135deg,#65452e,#a47b50)}
-.design-earthy .hero-inner{max-width:780px;margin:auto}
-.design-earthy .logo-frame{margin-left:0;border-radius:6px;border-color:#d6b88f}
-.design-earthy .hero-line{margin-left:0}
-.design-earthy .form-section{background:#f4eee4;border-color:#ded0bc}
-
-.design-teal{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif}
-.design-teal .hero{padding:45px 25px 60px;background:linear-gradient(145deg,#087f83,#164c63);text-align:left}
-.design-teal .hero-inner{max-width:760px;margin:auto}
-.design-teal .logo-frame{margin-left:0;width:72px;height:72px;border-radius:50%}
-.design-teal .hero-line{margin-left:0}
-.design-teal .form-section{border-top:3px solid #087f83}
-
-.design-charcoal{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-charcoal .hero{padding:64px 25px 52px;text-align:left;background:linear-gradient(135deg,#171717,#454545)}
-.design-charcoal .hero-inner{max-width:760px;margin:auto}
-.design-charcoal .hero-line{margin-left:0}
-.design-charcoal .logo-frame{border-radius:12px;border:1px solid #d0b16f}
-.design-charcoal .section-heading{text-align:left}
-.design-charcoal .form-section{background:#242424;border-color:#505050}
-
-.design-sky{--theme-font:'Nunito',sans-serif;--theme-heading:'Nunito',sans-serif}
-.design-sky .hero{padding:46px 25px 58px;background:linear-gradient(145deg,#4c9ed0,#245a92)}
-.design-sky .logo-frame{width:82px;height:82px;border-radius:50%;background:#fff}
-.design-sky .main-card{border-radius:34px}
-.design-sky .content{max-width:740px}
-.design-sky .form-section{border-radius:22px;background:#f8fcff}
-
-.design-cream{--theme-font:'Lora',serif;--theme-heading:'Playfair Display',serif}
-.design-cream .hero{padding:54px 25px 46px;text-align:center;background:linear-gradient(135deg,#eee2c9,#d7c19a)}
-.design-cream .logo-frame{border-radius:6px;border:1px solid #9f8050}
-.design-cream .content{max-width:760px}
-.design-cream .section-heading{padding-bottom:18px;border-bottom:1px solid #d7c6a7}
-.design-cream .form-section{background:#fffaf0;border-color:#e1d4bc}
-
-.design-blush{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-blush .hero{padding:62px 25px 50px;text-align:center;background:linear-gradient(135deg,#f4d7df,#d99cac)}
-.design-blush .logo-frame{border-radius:30px;border:2px solid #fff}
-.design-blush .section-heading h2{font-style:italic}
-.design-blush .form-section{border-radius:24px;background:#fffafb;border-color:#edcbd4}
-
-.design-burgundy{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-burgundy .hero{padding:68px 25px 54px;text-align:left;background:linear-gradient(135deg,#3a1028,#7d294c)}
-.design-burgundy .hero-inner{max-width:760px;margin:auto}
-.design-burgundy .hero-line{margin-left:0}
-.design-burgundy .logo-frame{margin-left:0;border-radius:4px}
-.design-burgundy .content{max-width:820px}
-.design-burgundy .section-heading{text-align:left}
-
-.design-lavender{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif}
-.design-lavender .hero{padding:56px 25px 48px;background:linear-gradient(135deg,#eee5fb,#cbb9e8)}
-.design-lavender .logo-frame{border-radius:50%;background:rgba(255,255,255,.5)}
-.design-lavender .hero:before,.design-lavender .hero:after{border-style:dashed;border-color:rgba(100,72,139,.24)}
-.design-lavender .form-section{border-radius:28px;background:#fcfaff;border-color:#d7c6ef}
-
-.design-rose{--theme-font:'Poppins',sans-serif;--theme-heading:'Cormorant Garamond',serif}
-.design-rose .hero{padding:64px 25px 48px;text-align:center;background:linear-gradient(135deg,#f8e4e8,#d9a6b4)}
-.design-rose .logo-frame{width:104px;height:104px;border-radius:50%;border:3px double #fff}
-.design-rose .hero-line{width:90px;height:2px}
-.design-rose .section-heading h2{font-style:italic}
-.design-rose .form-section{border-radius:30px;background:#fffafb;border-color:#e7bdc9}
-
-/* Admin-authored per-theme custom values override the family defaults. */
-
-
-
-/* Growvia theme layout alignment patch — keep each theme's own composition intact. */
-/* Left/editorial hero layouts: logo, description and contact details share one axis. */
-.design-dark .hero-inner,
-.design-charcoal .hero-inner,
-.design-burgundy .hero-inner,
-.design-soft .hero-inner,
-.design-minimal .hero-inner,
-.design-earthy .hero-inner,
-.design-teal .hero-inner {
-  text-align:left;
-}
-.design-dark .logo-frame,.design-charcoal .logo-frame,
-.design-burgundy .logo-frame,.design-soft .logo-frame,
-.design-minimal .logo-frame,.design-earthy .logo-frame,
-.design-teal .logo-frame {
-  margin-left:0;
-  margin-right:0;
-}
-.design-dark .hero-description,.design-charcoal .hero-description,
-.design-burgundy .hero-description,.design-soft .hero-description,
-.design-minimal .hero-description,.design-earthy .hero-description,
-.design-teal .hero-description {
-  margin-left:0;
-  margin-right:0;
-  max-width:560px;
-  text-align:left;
-}
-.design-dark .business-meta,.design-charcoal .business-meta,
-.design-burgundy .business-meta,.design-soft .business-meta,
-.design-minimal .business-meta,.design-earthy .business-meta,
-.design-teal .business-meta {
-  margin-left:0;
-  margin-right:0;
-  text-align:left;
-}
-/* Corporate uses a two-column logo/content composition; align all text within column two. */
-.design-corporate .hero-description,
-.design-corporate .business-meta {
-  margin-left:0;
-  margin-right:0;
-  text-align:left;
-}
-.design-corporate .logo-frame { margin-left:0; margin-right:0; }
-/* Keep the centered compositions truly centered, including descriptive text. */
-.design-classic .hero-inner,.design-gradient .hero-inner,
-.design-fresh .hero-inner,.design-glass .hero-inner,
-.design-royal .hero-inner,.design-ocean .hero-inner,
-.design-sunset .hero-inner,.design-sky .hero-inner,
-.design-cream .hero-inner,.design-blush .hero-inner,
-.design-lavender .hero-inner,.design-rose .hero-inner {
-  text-align:center;
-}
-.design-classic .logo-frame,.design-gradient .logo-frame,
-.design-fresh .logo-frame,.design-glass .logo-frame,
-.design-royal .logo-frame,.design-ocean .logo-frame,
-.design-sunset .logo-frame,.design-sky .logo-frame,
-.design-cream .logo-frame,.design-blush .logo-frame,
-.design-lavender .logo-frame,.design-rose .logo-frame {
-  margin-left:auto;
-  margin-right:auto;
-}
-.design-classic .hero-description,.design-gradient .hero-description,
-.design-fresh .hero-description,.design-glass .hero-description,
-.design-royal .hero-description,.design-ocean .hero-description,
-.design-sunset .hero-description,.design-sky .hero-description,
-.design-cream .hero-description,.design-blush .hero-description,
-.design-lavender .hero-description,.design-rose .hero-description {
-  margin-left:auto;
-  margin-right:auto;
-  text-align:center;
-}
-@media(max-width:600px) {
-  .design-corporate .hero-inner {
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    text-align:left;
-  }
-  .design-corporate .logo-frame { margin:0 0 14px; }
-  .design-corporate .hero-description,
-  .design-corporate .business-meta { margin-left:0; margin-right:0; }
-  .design-dark .hero,.design-charcoal .hero,.design-burgundy .hero,
-  .design-soft .hero,.design-minimal .hero,.design-earthy .hero,
-  .design-teal .hero {
-    padding-left:24px;
-    padding-right:24px;
-  }
-}
-
-/* =========================================================
-   GROWVIA 20 DISTINCT LAYOUT SYSTEM
-   Layout changes are CSS-only so existing review form/RPC logic stays intact.
-   ========================================================= */
-.page-shell{transition:max-width .25s ease,padding .25s ease}
-.main-card,.hero,.content,.form-section,.google-card{transition:border-radius .25s ease,box-shadow .25s ease,background .25s ease}
-
-/* 01 · Classic Professional — centered clinic/business presentation */
-.design-classic .page-shell{max-width:1080px}
-.design-classic .hero-inner{max-width:680px;margin:auto}
-.design-classic .content{max-width:760px}
-.design-classic .form-section{box-shadow:0 5px 18px rgba(22,59,91,.045)}
-
-/* 02 · Luxury Dark — dramatic editorial, dark panels */
-.design-dark{background:#101827!important;color:#f2eee8}
-.design-dark .topbar{color:#d8c6a4}
-.design-dark .brand-mini{color:#e7d5ad}
-.design-dark .powered{color:#a7a0a0}
-.design-dark .main-card{background:#182235;border:1px solid #536078;box-shadow:0 28px 80px #0008}
-.design-dark .hero{background:linear-gradient(120deg,#0b1425,#243653 60%,#172235);text-align:left;padding:66px clamp(25px,8vw,100px) 54px}
-.design-dark .hero-inner{max-width:820px;margin:auto}
-.design-dark .logo-frame{margin:0 0 22px;border-radius:14px}
-.design-dark .hero-line{margin:20px 0}
-.design-dark .hero-description{margin:0;max-width:600px}
-.design-dark .content{color:#f3eee7}
-.design-dark .section-heading{text-align:left}
-.design-dark .section-heading h2{color:#ead8b5}
-.design-dark .section-heading p,.design-dark .rating-text{color:#c0b8b0}
-.design-dark .form-section,.design-dark .google-card{background:#202d42;border:1px solid #44516a;color:#f5eee5}
-.design-dark .field-label{color:#e4c98e}
-.design-dark input,.design-dark textarea,.design-dark select{background:#121d2f;color:#f8f4ed;border-color:#536079}
+.design-dark{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#101827;--theme-surface:#182235;--theme-text:#f2eee8;--theme-radius:4px;--theme-card-radius:4px}
+.design-dark .hero{background:linear-gradient(120deg,#0b1425,#243653)}
+.design-dark .form-section,.design-dark .google-card{background:#202d42;border-color:#44516a;color:#f5eee5}
+.design-dark .section-heading h2,.design-dark .field-label{color:#ead8b5}
+.design-dark .section-heading p,.design-dark .helper{color:#c0b8b0}
+.design-dark textarea,.design-dark input{background:#121d2f;color:white;border-color:#536079}
 .design-dark .suggestion{background:#26364e;color:#f4e8d2;border-color:#536079}
 
-/* 03 · Modern Gradient — floating card and vibrant header */
-.design-gradient{background:linear-gradient(135deg,#e8f0ff,#f8eaff 55%,#e9fbf7)!important}
-.design-gradient .page-shell{max-width:1000px;padding-top:38px}
-.design-gradient .topbar{padding:13px 20px;margin-bottom:15px;background:#ffffffb8;border:1px solid #fff;border-radius:18px;backdrop-filter:blur(14px)}
-.design-gradient .main-card{border:0;border-radius:30px;box-shadow:0 30px 90px rgba(76,67,145,.16)}
-.design-gradient .hero{background:linear-gradient(115deg,#5146c8,#a14db6 55%,#e27d83);padding:54px 28px 48px}
-.design-gradient .hero:before{width:310px;height:310px;border:35px solid #ffffff12;left:auto;right:-90px;top:-180px}
-.design-gradient .content{max-width:780px}
-.design-gradient .form-section{border:0;background:#f7f6ff;border-radius:20px}
-.design-gradient .suggestion{background:linear-gradient(110deg,#fff,#f3edff);border-color:#ded2ff}
+.design-gradient{--theme-font:'Poppins',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#e8f0ff;--theme-radius:30px;--theme-card-radius:20px}
+.design-gradient .hero{background:linear-gradient(115deg,#5146c8,#a14db6 55%,#e27d83);padding:76px 28px 65px}
+.design-gradient .form-section{background:#f7f6ff;border:0;box-shadow:0 12px 35px #45368218}
+.design-gradient .suggestion{background:linear-gradient(110deg,#fff,#f3edff)}
 
-/* 04 · Elegant Soft — narrow editorial layout, pale hero */
-.design-soft .page-shell{max-width:900px;padding-top:42px}
-.design-soft .topbar{max-width:760px;margin:0 auto 18px}
-.design-soft .main-card{border-radius:30px;box-shadow:0 18px 55px rgba(133,82,103,.10)}
-.design-soft .hero{background:linear-gradient(145deg,#fff7f8,#f1dfe7);color:#684657;padding:48px 24px 38px}
-.design-soft .hero:before,.design-soft .hero:after{border-color:#c88da31c}
-.design-soft .logo-frame{border-radius:26px;background:#fff9;border-color:#d6a9b8}
+.design-soft{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#fff4f5;--theme-radius:30px;--theme-card-radius:22px}
+.design-soft .hero{background:linear-gradient(145deg,#fff7f8,#f1dfe7);color:#684657;text-align:left;padding:48px 8%}
+.design-soft .hero-inner{text-align:left}
+.design-soft .logo-frame,.design-soft .hero-line{margin-left:0}
 .design-soft .business-name,.design-soft .hero-description,.design-soft .business-meta{color:#684657}
-.design-soft .hero-line{background:#c58da0}
-.design-soft .content{max-width:650px;padding-top:35px}
-.design-soft .section-heading h2{color:#81556a}
-.design-soft .form-section{background:#fffafb;border-color:#f0dce4;border-radius:22px}
+.design-soft .hero-description,.design-soft .business-meta{margin-left:0}
+.design-soft .form-section{background:#fffafb;border-color:#f0dce4}
 
-/* 05 · Corporate Structured — left aligned, disciplined grid */
-.design-corporate .page-shell{max-width:1200px}
-.design-corporate .main-card{border-radius:12px;display:grid;grid-template-columns:1fr}
-.design-corporate .hero{background:linear-gradient(120deg,#102e48,#27627c);text-align:left;padding:50px clamp(24px,7vw,90px)}
-.design-corporate .hero-inner{max-width:900px;margin:auto}
-.design-corporate .logo-frame{margin:0 0 18px;border-radius:12px}
-.design-corporate .hero-line{margin:16px 0}
-.design-corporate .hero-description{margin:0;max-width:650px}
-.design-corporate .content{max-width:900px;padding:38px 28px}
-.design-corporate .section-heading{text-align:left;border-bottom:1px solid #dce7ee;padding-bottom:20px}
-.design-corporate .form-section{border-radius:8px;border-left:4px solid #287c9d;background:#f8fbfd}
+.design-corporate{--theme-font:'Montserrat',sans-serif;--theme-heading:'Montserrat',sans-serif;--theme-page-bg:#f2f7fb;--theme-radius:12px;--theme-card-radius:8px}
+.design-corporate .hero{background:linear-gradient(120deg,#102e48,#27627c);text-align:left;padding:50px 8%}
+.design-corporate .hero-inner{text-align:left}
+.design-corporate .logo-frame,.design-corporate .hero-line{margin-left:0}
+.design-corporate .hero-description,.design-corporate .business-meta{margin-left:0}
+.design-corporate .form-section{border-left:4px solid #287c9d;background:#f8fbfd}
 .design-corporate .suggestion{border-radius:7px;background:#f4f8fb}
 
-/* 06 · Fresh Nature — airy green, rounded organic panels */
-.design-fresh .page-shell{max-width:1040px}
-.design-fresh .main-card{border-radius:34px;border:1px solid #c6e5d6}
-.design-fresh .hero{background:linear-gradient(130deg,#145b47,#2d9b73);text-align:left;padding:54px clamp(25px,7vw,80px)}
-.design-fresh .hero-inner{max-width:820px;margin:auto}
-.design-fresh .logo-frame{margin:0 0 18px;border-radius:25px;border-color:#b9e4cc}
-.design-fresh .hero-line{margin:18px 0;background:#c4ebd6}
-.design-fresh .hero-description{margin:0;max-width:620px}
-.design-fresh .content{max-width:790px}
-.design-fresh .form-section{background:#f4fbf6;border-color:#d4eadc;border-radius:24px}
-.design-fresh .suggestion{background:#edf8f0;border-color:#cfe8d7;color:#285b43;border-radius:16px}
+.design-fresh{--theme-font:'Nunito',sans-serif;--theme-heading:'Nunito',sans-serif;--theme-page-bg:#eef8f3;--theme-radius:34px;--theme-card-radius:24px}
+.design-fresh .hero{background:linear-gradient(130deg,#145b47,#2d9b73);text-align:left;padding:54px 8%}
+.design-fresh .hero-inner{text-align:left}
+.design-fresh .logo-frame,.design-fresh .hero-line{margin-left:0}
+.design-fresh .hero-description,.design-fresh .business-meta{margin-left:0}
+.design-fresh .form-section{background:#f4fbf6;border-color:#d4eadc}
+.design-fresh .suggestion{background:#edf8f0;color:#285b43}
 
-/* 07 · Modern Glass — translucent glass surfaces */
-.design-glass{background:radial-gradient(circle at 15% 15%,#b8d9ff,#e7dcff 42%,#c9f0e9)!important}
-.design-glass .page-shell{max-width:1000px}
-.design-glass .topbar{padding:14px 18px;border-radius:18px;background:#ffffff55;backdrop-filter:blur(16px);border:1px solid #ffffff99}
-.design-glass .main-card{background:#ffffff68;border:1px solid #ffffffb8;backdrop-filter:blur(18px);border-radius:28px;box-shadow:0 25px 80px #364e7730}
-.design-glass .hero{background:linear-gradient(120deg,#365b88d9,#7a67a9d9);padding:52px 25px 42px}
-.design-glass .content{max-width:760px}
-.design-glass .form-section,.design-glass .google-card{background:#ffffff9c;border:1px solid #ffffffd9;backdrop-filter:blur(10px);border-radius:20px}
-.design-glass .suggestion{background:#ffffffa8;border-color:#ffffff}
+.design-glass{--theme-font:'Manrope',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#dce7ff;--theme-radius:28px;--theme-card-radius:20px}
+.design-glass .hero{background:linear-gradient(120deg,#365b88,#7a67a9)}
+.design-glass .main-card{background:#ffffffb8;backdrop-filter:blur(18px)}
+.design-glass .form-section,.design-glass .google-card{background:#ffffffb8;backdrop-filter:blur(12px)}
+.design-glass .suggestion{background:#ffffffc9}
 
-/* 08 · Minimal Editorial — no heavy card, asymmetric left alignment */
-.design-minimal .page-shell{max-width:940px;padding-top:18px}
-.design-minimal .topbar{border-bottom:1px solid #e5e5e5;padding:12px 2px 18px}
-.design-minimal .main-card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
-.design-minimal .hero{background:transparent;color:#252525;text-align:left;padding:55px 5px 28px}
+.design-minimal{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif;--theme-page-bg:#f7f5f0;--theme-radius:0px;--theme-card-radius:0px}
+.design-minimal .main-card{background:transparent;border:0;box-shadow:none;overflow:visible}
+.design-minimal .hero{background:transparent;color:#222;text-align:left;padding:55px 5px 28px}
 .design-minimal .hero:before,.design-minimal .hero:after{display:none}
-.design-minimal .hero-inner{max-width:760px;margin:0 auto}
-.design-minimal .logo-frame{margin:0 0 22px;border-radius:10px;border:1px solid #ddd;background:#fff}
-.design-minimal .business-name{color:#171717}
-.design-minimal .hero-description,.design-minimal .business-meta{color:#666}
-.design-minimal .hero-line{margin:18px 0;background:#999}
-.design-minimal .content{max-width:760px;padding:25px 5px}
+.design-minimal .hero-inner{text-align:left}
+.design-minimal .logo-frame,.design-minimal .hero-line{margin-left:0}
+.design-minimal .business-name,.design-minimal .hero-description,.design-minimal .business-meta{color:#222}
+.design-minimal .content{padding-left:5px;padding-right:5px}
 .design-minimal .section-heading{text-align:left}
-.design-minimal .section-heading h2{color:#222}
-.design-minimal .form-section{border:0;border-top:1px solid #ddd;border-radius:0;background:transparent;padding:22px 0}
-.design-minimal .suggestion{border-radius:4px;background:#fff;border-color:#ddd;color:#333}
-.design-minimal .google-card{border-radius:0;background:#f5f5f5;border:0}
+.design-minimal .form-section{background:transparent;border:0;border-top:1px solid #ddd}
+.design-minimal .google-card{border-radius:0}
 
-/* 09 · Royal Purple — centered ceremonial frame */
-.design-royal .page-shell{max-width:1050px}
-.design-royal .main-card{border:5px double #bda56c;border-radius:8px;background:#21183a;box-shadow:0 25px 70px #24123c35}
-.design-royal .hero{background:linear-gradient(135deg,#21143d,#49306f 60%,#2b1d4d);padding:60px 25px 48px}
-.design-royal .hero:before,.design-royal .hero:after{border:2px solid #d5c18a40;border-radius:4px;transform:rotate(45deg)}
-.design-royal .logo-frame{border-radius:16px;border:2px double #d9c58e}
-.design-royal .content{max-width:760px}
-.design-royal .section-heading h2{color:#d9c58e}
-.design-royal .section-heading p{color:#cfc5dc}
-.design-royal .form-section,.design-royal .google-card{background:#30264b;color:#f7f0e4;border:1px solid #695a83;border-radius:8px}
-.design-royal .field-label{color:#e0ca91}
-.design-royal input,.design-royal textarea,.design-royal select{background:#211a36;color:#fff;border-color:#6a5a84}
-.design-royal .suggestion{background:#3a2c57;color:#f1e5c9;border-color:#75628e}
+.design-royal{--theme-font:'Lora',serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#21183a;--theme-surface:#21183a;--theme-text:#f7f0e4;--theme-radius:8px;--theme-card-radius:8px}
+.design-royal .main-card{border:5px double #bda56c}
+.design-royal .hero{background:linear-gradient(135deg,#21143d,#49306f)}
+.design-royal .section-heading h2,.design-royal .field-label{color:#d9c58e}
+.design-royal .section-heading p,.design-royal .helper{color:#cfc5dc}
+.design-royal .form-section,.design-royal .google-card{background:#30264b;color:#f7f0e4;border-color:#695a83}
+.design-royal textarea{background:#211a36;color:white}
+.design-royal .suggestion{background:#3a2c57;color:#f1e5c9}
 
-/* 10 · Ocean Modern — split hero identity */
-.design-ocean .page-shell{max-width:1120px}
-.design-ocean .hero{background:linear-gradient(110deg,#07566c,#0b91a5);text-align:left;padding:42px clamp(22px,6vw,70px)}
-.design-ocean .hero-inner{max-width:900px;margin:auto;display:grid;grid-template-columns:112px 1fr;column-gap:25px;align-items:center}
-.design-ocean .logo-frame{grid-row:1/6;margin:0;width:104px;height:104px;border-radius:22px;border-color:#b5e9e8}
-.design-ocean .eyebrow,.design-ocean .business-name,.design-ocean .hero-line,.design-ocean .hero-description,.design-ocean .business-meta{grid-column:2}
-.design-ocean .hero-line{margin:12px 0}
-.design-ocean .hero-description{margin:0;max-width:620px}
-.design-ocean .content{max-width:800px}
-.design-ocean .form-section{border-radius:13px;border-top:3px solid #0b91a5;background:#f2fbfc}
+.design-ocean{--theme-font:'Nunito',sans-serif;--theme-heading:'Manrope',sans-serif;--theme-page-bg:#eaf7fa;--theme-radius:24px;--theme-card-radius:13px}
+.design-ocean .hero{background:linear-gradient(110deg,#07566c,#0b91a5);text-align:left;padding:45px 8%}
+.design-ocean .hero-inner{text-align:left}
+.design-ocean .logo-frame,.design-ocean .hero-line{margin-left:0}
+.design-ocean .hero-description,.design-ocean .business-meta{margin-left:0}
+.design-ocean .form-section{border-top:3px solid #0b91a5}
 
-/* 11 · Sunset Creative — bold diagonal hero and stacked content */
-.design-sunset .page-shell{max-width:1080px}
-.design-sunset .main-card{border-radius:4px;box-shadow:0 18px 55px #793c2530}
-.design-sunset .hero{background:linear-gradient(115deg,#9d3e2e,#e47b3d 60%,#f1b34c);text-align:left;padding:58px clamp(24px,7vw,82px);clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
-.design-sunset .hero-inner{max-width:850px;margin:auto}
-.design-sunset .logo-frame{margin:0 0 18px;border-radius:4px;border:2px solid #ffe1b5}
-.design-sunset .hero-line{margin:17px 0}
-.design-sunset .hero-description{margin:0;max-width:620px}
-.design-sunset .content{max-width:780px;padding-top:28px}
-.design-sunset .section-heading{text-align:left}
-.design-sunset .form-section{border-radius:4px;background:#fff8ef;border-color:#f0d0b3}
-.design-sunset .suggestion{border-radius:4px;background:#fff0df;border-color:#e8b68e;color:#81452e}
+.design-sunset{--theme-font:'Poppins',sans-serif;--theme-heading:'Lora',serif;--theme-page-bg:#fff0e5;--theme-radius:4px;--theme-card-radius:4px}
+.design-sunset .hero{background:linear-gradient(115deg,#9d3e2e,#e47b3d 60%,#f1b34c);text-align:left;padding:58px 8%}
+.design-sunset .hero-inner{text-align:left}
+.design-sunset .logo-frame,.design-sunset .hero-line{margin-left:0}
+.design-sunset .hero-description,.design-sunset .business-meta{margin-left:0}
+.design-sunset .suggestion{background:#fff0df;color:#81452e}
 
-/* 12 · Earthy Artisan — paper texture and warm editorial */
-.design-earthy{background:#eee5d6!important}
-.design-earthy .page-shell{max-width:980px}
-.design-earthy .main-card{background:#fbf6e9;border:1px solid #cbb99b;border-radius:5px;box-shadow:8px 10px 0 #bca98b55}
-.design-earthy .hero{background:repeating-linear-gradient(135deg,#6b4d36,#6b4d36 12px,#76583e 12px,#76583e 24px);text-align:left;padding:50px clamp(24px,7vw,78px)}
-.design-earthy .hero-inner{max-width:820px;margin:auto}
-.design-earthy .logo-frame{margin:0 0 18px;border-radius:5px;border-color:#e1c89e}
-.design-earthy .hero-line{margin:17px 0}
-.design-earthy .hero-description{margin:0;max-width:620px}
-.design-earthy .content{max-width:760px}
+.design-earthy{--theme-font:'Lora',serif;--theme-heading:'Lora',serif;--theme-page-bg:#eee5d6;--theme-surface:#fbf6e9;--theme-radius:5px;--theme-card-radius:5px}
+.design-earthy .hero{background:repeating-linear-gradient(135deg,#6b4d36,#6b4d36 12px,#76583e 12px,#76583e 24px);text-align:left;padding:50px 8%}
+.design-earthy .hero-inner{text-align:left}
+.design-earthy .logo-frame,.design-earthy .hero-line{margin-left:0}
+.design-earthy .hero-description,.design-earthy .business-meta{margin-left:0}
 .design-earthy .section-heading h2{color:#654a32}
-.design-earthy .form-section{background:#f6efdf;border:1px solid #dfd0b6;border-radius:5px}
-.design-earthy .suggestion{background:#eee4d1;border-color:#d2bea0;color:#614b32;border-radius:5px}
+.design-earthy .form-section{background:#f6efdf}
+.design-earthy .suggestion{background:#eee4d1;color:#614b32}
 
-/* 13 · Teal Fresh — offset teal ribbon and crisp blocks */
-.design-teal .page-shell{max-width:1100px}
-.design-teal .main-card{border-radius:18px;border-top:9px solid #087f83}
-.design-teal .hero{background:linear-gradient(120deg,#07585f,#0a9691);text-align:left;padding:46px clamp(24px,6vw,72px)}
-.design-teal .hero-inner{max-width:850px;margin:auto}
-.design-teal .logo-frame{margin:0 0 16px;border-radius:16px}
-.design-teal .hero-line{margin:14px 0}
-.design-teal .hero-description{margin:0;max-width:620px}
-.design-teal .content{max-width:790px}
+.design-teal{--theme-font:'Manrope',sans-serif;--theme-heading:'Manrope',sans-serif;--theme-page-bg:#eaf7f5;--theme-radius:18px;--theme-card-radius:12px}
+.design-teal .hero{background:linear-gradient(120deg,#07585f,#0a9691);text-align:left;padding:46px 8%}
+.design-teal .hero-inner{text-align:left}
+.design-teal .logo-frame,.design-teal .hero-line{margin-left:0}
+.design-teal .hero-description,.design-teal .business-meta{margin-left:0}
+.design-teal .main-card{border-top:9px solid #087f83}
 .design-teal .section-heading{text-align:left;border-left:5px solid #0a9691;padding-left:18px}
-.design-teal .form-section{border-radius:12px;background:#f1fbfa;border-color:#c7e7e3}
-.design-teal .suggestion{background:#e7f7f4;border-color:#b9e0dc;color:#145e5b}
+.design-teal .suggestion{background:#e7f7f4;color:#145e5b}
 
-/* 14 · Charcoal Pro — monochrome high-contrast business form */
-.design-charcoal{background:#17191d!important;color:#f1f1f1}
-.design-charcoal .brand-mini{color:#e9e9e9}.design-charcoal .powered{color:#a4a4a4}
-.design-charcoal .main-card{background:#22252b;border:1px solid #555a62;border-radius:10px}
-.design-charcoal .hero{background:linear-gradient(120deg,#17191d,#41464d);text-align:left;padding:50px clamp(24px,7vw,80px)}
-.design-charcoal .hero-inner{max-width:850px;margin:auto}
-.design-charcoal .logo-frame{margin:0 0 18px;border-radius:10px;border-color:#c8c8c8}
-.design-charcoal .hero-line{margin:16px 0;background:#aaa}
-.design-charcoal .hero-description{margin:0;max-width:620px;color:#ddd}
-.design-charcoal .content{color:#eee}
-.design-charcoal .section-heading{text-align:left}
-.design-charcoal .section-heading h2{color:#f4f4f4}
-.design-charcoal .section-heading p,.design-charcoal .rating-text{color:#b9bec4}
-.design-charcoal .form-section,.design-charcoal .google-card{background:#2c3037;border:1px solid #555b64;color:#f1f1f1;border-radius:10px}
-.design-charcoal .field-label{color:#eee}
-.design-charcoal input,.design-charcoal textarea,.design-charcoal select{background:#1b1e23;color:#fff;border-color:#5a6069}
-.design-charcoal .suggestion{background:#383d45;color:#eee;border-color:#606873}
+.design-charcoal{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#17191d;--theme-surface:#22252b;--theme-text:#f1f1f1;--theme-radius:10px;--theme-card-radius:10px}
+.design-charcoal .hero{background:linear-gradient(120deg,#17191d,#41464d);text-align:left;padding:50px 8%}
+.design-charcoal .hero-inner{text-align:left}
+.design-charcoal .logo-frame,.design-charcoal .hero-line{margin-left:0}
+.design-charcoal .hero-description,.design-charcoal .business-meta{margin-left:0;color:#ddd}
+.design-charcoal .form-section,.design-charcoal .google-card{background:#2c3037;color:#f1f1f1;border-color:#555b64}
+.design-charcoal .section-heading h2,.design-charcoal .field-label{color:#eee}
+.design-charcoal .section-heading p,.design-charcoal .helper{color:#b9bec4}
+.design-charcoal textarea{background:#1b1e23;color:white}
+.design-charcoal .suggestion{background:#383d45;color:#eee}
 
-/* 15 · Sky Blue — healthcare-first spacious layout */
-.design-sky .page-shell{max-width:1060px;padding-top:36px}
-.design-sky .main-card{border-radius:24px;border:1px solid #d7e9f5}
-.design-sky .hero{background:linear-gradient(140deg,#e8f6ff,#b9ddf2);color:#24516d;padding:44px 24px 38px}
-.design-sky .logo-frame{background:#ffffffb8;border-color:#8fc3e2}
+.design-sky{--theme-font:'Nunito',sans-serif;--theme-heading:'Nunito',sans-serif;--theme-page-bg:#eef8ff;--theme-radius:34px;--theme-card-radius:22px}
+.design-sky .hero{background:linear-gradient(140deg,#e8f6ff,#b9ddf2);color:#24516d}
 .design-sky .business-name,.design-sky .hero-description,.design-sky .business-meta{color:#24516d}
 .design-sky .hero-line{background:#6da8cb}
-.design-sky .content{max-width:740px}
 .design-sky .section-heading h2{color:#245b7b}
-.design-sky .form-section{background:#f5fbff;border-color:#d7eaf6;border-radius:18px}
-.design-sky .suggestion{background:#edf7fd;border-color:#cce3f2;color:#315d78}
+.design-sky .form-section{background:#f5fbff;border-color:#d7eaf6}
+.design-sky .suggestion{background:#edf7fd;color:#315d78}
 
-/* 16 · Classic Cream — magazine-like serif, framed paper */
-.design-cream{background:#eee7d9!important}
-.design-cream .page-shell{max-width:960px}
-.design-cream .main-card{background:#fffaf0;border:1px solid #d8c7a7;border-radius:2px;box-shadow:0 16px 40px #735b3820}
-.design-cream .hero{background:#f1e5ce;color:#55432f;padding:54px 25px 40px}
-.design-cream .hero:before,.design-cream .hero:after{border-color:#b89b6c55}
+.design-cream{--theme-font:'Lora',serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#eee7d9;--theme-surface:#fffaf0;--theme-radius:2px;--theme-card-radius:2px}
+.design-cream .hero{background:#f1e5ce;color:#55432f}
 .design-cream .business-name,.design-cream .hero-description,.design-cream .business-meta{color:#55432f}
-.design-cream .logo-frame{border-radius:2px;border:1px solid #b89b6c;background:#fff9ed}
 .design-cream .hero-line{background:#b89b6c}
-.design-cream .content{max-width:700px}
 .design-cream .section-heading h2{color:#5a4631}
-.design-cream .form-section{background:#fffdf7;border:1px solid #e5d8c1;border-radius:2px}
-.design-cream .suggestion{background:#f7efdf;border-color:#e3d2b2;color:#665137;border-radius:2px}
+.design-cream .form-section{background:#fffdf7;border-color:#e5d8c1}
+.design-cream .suggestion{background:#f7efdf;color:#665137}
 
-/* 17 · Blush Beauty — offset logo and soft boutique panels */
-.design-blush .page-shell{max-width:960px}
-.design-blush .main-card{border-radius:32px;border:1px solid #e8c3cf}
-.design-blush .hero{background:linear-gradient(120deg,#f7e1e7,#e7b9c7);color:#694252;text-align:left;padding:42px clamp(22px,6vw,65px)}
-.design-blush .hero-inner{max-width:780px;margin:auto}
-.design-blush .logo-frame{margin:0 0 18px 0;border-radius:30px;background:#fff9}
+.design-blush{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#fff1f4;--theme-radius:32px;--theme-card-radius:24px}
+.design-blush .hero{background:linear-gradient(120deg,#f7e1e7,#e7b9c7);color:#694252;text-align:left;padding:42px 8%}
+.design-blush .hero-inner{text-align:left}
+.design-blush .logo-frame,.design-blush .hero-line{margin-left:0}
 .design-blush .business-name,.design-blush .hero-description,.design-blush .business-meta{color:#694252}
-.design-blush .hero-line{margin:15px 0;background:#b77d91}
-.design-blush .hero-description{margin-left:0}
-.design-blush .content{max-width:720px}
+.design-blush .hero-description,.design-blush .business-meta{margin-left:0}
 .design-blush .section-heading{text-align:left}
-.design-blush .form-section{background:#fff9fb;border-color:#efd9e1;border-radius:24px}
-.design-blush .suggestion{background:#fff0f4;border-color:#eccbd6;color:#754d5d;border-radius:18px}
+.design-blush .form-section{background:#fff9fb;border-color:#efd9e1}
+.design-blush .suggestion{background:#fff0f4;color:#754d5d}
 
-/* 18 · Burgundy Luxe — premium salon/editorial with left rail */
-.design-burgundy .page-shell{max-width:1080px}
-.design-burgundy .main-card{background:#241421;border:1px solid #8b5369;border-radius:5px}
-.design-burgundy .hero{background:linear-gradient(115deg,#260d20,#702b4c);text-align:left;padding:56px clamp(24px,7vw,85px)}
-.design-burgundy .hero-inner{max-width:850px;margin:auto;border-left:2px solid #c9a76a;padding-left:25px}
-.design-burgundy .logo-frame{margin:0 0 18px;border-radius:12px;border-color:#c9a76a}
-.design-burgundy .hero-line{margin:16px 0}
-.design-burgundy .hero-description{margin:0;max-width:620px}
-.design-burgundy .content{max-width:780px;color:#f6eaf0}
+.design-burgundy{--theme-font:'Montserrat',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#241421;--theme-surface:#241421;--theme-text:#f6eaf0;--theme-radius:5px;--theme-card-radius:5px}
+.design-burgundy .hero{background:linear-gradient(115deg,#260d20,#702b4c);text-align:left;padding:56px 8%}
+.design-burgundy .hero-inner{text-align:left;border-left:2px solid #c9a76a;padding-left:25px}
+.design-burgundy .logo-frame,.design-burgundy .hero-line{margin-left:0}
+.design-burgundy .hero-description,.design-burgundy .business-meta{margin-left:0}
 .design-burgundy .section-heading{text-align:left}
 .design-burgundy .section-heading h2{color:#e7c7d3}
-.design-burgundy .section-heading p{color:#c9b2bc}
-.design-burgundy .form-section,.design-burgundy .google-card{background:#352131;color:#f8edf1;border:1px solid #68485a;border-radius:5px}
-.design-burgundy .field-label{color:#e2c28c}
-.design-burgundy input,.design-burgundy textarea,.design-burgundy select{background:#261a27;color:#fff;border-color:#74566a}
-.design-burgundy .suggestion{background:#452b3b;color:#f3dfe7;border-color:#805b70}
+.design-burgundy .form-section,.design-burgundy .google-card{background:#352131;color:#f8edf1;border-color:#68485a}
+.design-burgundy textarea{background:#261a27;color:white}
+.design-burgundy .suggestion{background:#452b3b;color:#f3dfe7}
 
-/* 19 · Lavender Elegance — centered airy cards with soft framing */
-.design-lavender{background:linear-gradient(135deg,#f3effb,#e9e1f7)!important}
-.design-lavender .page-shell{max-width:940px}
-.design-lavender .main-card{border:1px solid #d9cbea;border-radius:26px;box-shadow:0 20px 55px #65518b18}
-.design-lavender .hero{background:linear-gradient(140deg,#eee7fa,#d5c5eb);color:#514064;padding:50px 24px 42px}
+.design-lavender{--theme-font:'Nunito',sans-serif;--theme-heading:'Playfair Display',serif;--theme-page-bg:#f3effb;--theme-radius:26px;--theme-card-radius:22px}
+.design-lavender .hero{background:linear-gradient(140deg,#eee7fa,#d5c5eb);color:#514064}
 .design-lavender .business-name,.design-lavender .hero-description,.design-lavender .business-meta{color:#514064}
-.design-lavender .logo-frame{border-radius:24px;border-color:#bda9d9;background:#ffffff9c}
 .design-lavender .hero-line{background:#a895c5}
-.design-lavender .content{max-width:700px}
 .design-lavender .section-heading h2{color:#5e4a78}
-.design-lavender .form-section{background:#fbf9ff;border-color:#e3daf1;border-radius:22px}
-.design-lavender .suggestion{background:#f3eefb;border-color:#d8cbea;color:#5b4a73;border-radius:15px}
+.design-lavender .form-section{background:#fbf9ff;border-color:#e3daf1}
+.design-lavender .suggestion{background:#f3eefb;color:#5b4a73}
 
-/* 20 · Rose Chic — signature ladies-focused, centered floral editorial */
-.design-rose .page-shell{max-width:960px;padding-top:34px}
-.design-rose .topbar{max-width:820px;margin:0 auto 18px}
-.design-rose .main-card{border:1px solid #e7bdc9;border-radius:34px;box-shadow:0 22px 65px rgba(150,84,108,.13)}
-.design-rose .hero{background:radial-gradient(circle at 15% 15%,#fff9 0,transparent 28%),radial-gradient(circle at 88% 78%,#d99aaa55 0,transparent 28%),linear-gradient(135deg,#f9e8ec,#e4b9c6);color:#613846;padding:50px 24px 42px}
-.design-rose .logo-frame{width:104px;height:104px;border-radius:34px;border:1px solid #c88e9f;background:#fff9}
+.design-rose{--theme-font:'Poppins',sans-serif;--theme-heading:'Cormorant Garamond',serif;--theme-page-bg:#fff1f4;--theme-radius:34px;--theme-card-radius:24px}
+.design-rose .hero{background:radial-gradient(circle at 15% 15%,#fff9,transparent 28%),linear-gradient(135deg,#f9e8ec,#e4b9c6);color:#613846}
 .design-rose .business-name,.design-rose .hero-description,.design-rose .business-meta{color:#613846}
 .design-rose .hero-line{background:#bd8798}
-.design-rose .content{max-width:700px;padding-top:36px}
 .design-rose .section-heading h2{color:#815264}
-.design-rose .form-section{background:#fffafb;border:1px solid #f0dce3;border-radius:24px;box-shadow:0 6px 20px #a66b7c0a}
-.design-rose .suggestion{background:linear-gradient(120deg,#fff7f8,#f9edf1);border-color:#eccfd8;color:#754b5b;border-radius:18px}
+.design-rose .form-section{background:#fffafb;border-color:#f0dce3}
+.design-rose .suggestion{background:linear-gradient(120deg,#fff7f8,#f9edf1);color:#754b5b}
 
-@media(max-width:700px){
+@media(max-width:600px){
+ .page-shell{padding:10px 10px 30px}
+ .topbar{padding:12px 5px 16px}
+ .main-card{border-radius:19px}
+ .hero{padding:42px 17px 35px}
+ .content{padding:29px 15px 30px}
+ .form-section{padding:18px 15px}
+ .suggestion{font-size:16px;padding:15px;line-height:1.8}
+ .powered{font-size:9px}
  .design-corporate .hero,.design-fresh .hero,.design-teal .hero,.design-charcoal .hero,.design-burgundy .hero,.design-sunset .hero{padding:38px 22px}
- .design-ocean .hero-inner{grid-template-columns:1fr;text-align:center}
- .design-ocean .logo-frame{grid-row:auto;margin:0 auto 15px}
- .design-ocean .eyebrow,.design-ocean .business-name,.design-ocean .hero-line,.design-ocean .hero-description,.design-ocean .business-meta{grid-column:1}
- .design-ocean .hero-line{margin:12px auto}
- .design-burgundy .hero-inner{padding-left:16px}
- .design-minimal .content{padding:20px 2px}
- .design-sunset .hero{clip-path:none}
  .design-rose .page-shell,.design-soft .page-shell,.design-lavender .page-shell{padding-left:12px;padding-right:12px}
 }
-
-
-.suggestion-meta{display:block;font-size:.68rem;letter-spacing:.08em;font-weight:700;opacity:.72;margin-bottom:7px}
-/* Readability: customer review text stays clear on desktop and mobile. */
-.suggestion{
-  color:#30252a;
-  font-size:16px;
-  line-height:1.8;
-  font-weight:500;
-  padding:16px 17px;
-  text-align:left;
-}
-.suggestion small{
-  color:#76552e;
-  font-size:11px;
-  line-height:1.5;
-  letter-spacing:.8px;
-}
-#feedback{
-  color:#292329;
-  font-size:16px;
-  line-height:1.8;
-  padding:14px 15px;
-}
-#feedback::placeholder{color:#81777a;opacity:1}
-.helper{font-size:12px;line-height:1.75;color:#62585b}
-.more-suggestions-btn{font-size:12px;min-height:44px}
-@media(max-width:600px){
-  .suggestion{font-size:16px;padding:15px;line-height:1.8}
-  #feedback{font-size:16px}
-}
-/* Keep readable contrast when a dark owner-selected theme is active. */
-.design-dark .suggestion,.design-charcoal .suggestion,.design-burgundy .suggestion,.design-royal .suggestion{
-  color:#f7f1e8;
-}
-.design-dark .suggestion small,.design-charcoal .suggestion small,.design-burgundy .suggestion small,.design-royal .suggestion small{
-  color:#f0d7a5;
-}
 </style>
-/* Growvia review flow: disabled Google action and validation feedback */
-.google-btn.is-disabled{
-  opacity:.48;
-  cursor:not-allowed;
-  pointer-events:none;
-  transform:none;
-  background:#eee;
-  color:#777;
-  border-color:#ddd;
-}
-.google-btn.is-ready{
-  opacity:1;
-  cursor:pointer;
-  pointer-events:auto;
-}
-.copy-review-btn:disabled{
-  opacity:.55;
-  cursor:not-allowed;
-}
-#feedback.invalid{
-  border-color:#c64b4b;
-  box-shadow:0 0 0 3px rgba(198,75,75,.10);
-}
 </head>
 
 <body>
 <div class="page-shell">
-  <div class="topbar">
-    <div class="brand-mini">GROWVIA</div>
-    <div class="powered">A BETTER CUSTOMER EXPERIENCE</div>
-  </div>
+ <div class="topbar">
+  <div class="brand-mini">GROWVIA</div>
+  <div class="powered">A BETTER CUSTOMER EXPERIENCE</div>
+ </div>
 
-  <main class="main-card">
-    <header class="hero">
-      <div class="hero-inner">
-        <div class="logo-frame" id="logoFrame">
-          <div class="logo-placeholder" id="logoPlaceholder">✦</div>
-          <img id="businessLogo" class="hidden" alt="Business logo">
-        </div>
-        <div class="eyebrow" id="businessCategory">YOUR EXPERIENCE MATTERS</div>
-        <h1 class="business-name" id="businessName">Welcome</h1>
-        <div class="hero-line"></div>
-        <p class="hero-description" id="description">
-          We believe every experience deserves to be heard.
-          Thank you for being with us.
-        </p>
-        <div class="business-meta" id="businessMeta"></div>
-      </div>
-    </header>
-
-    <div class="content">
-      <div id="pageMessage" class="section-heading">
-        <h2>Loading your experience...</h2>
-        <p>Please wait a moment.</p>
-      </div>
-
-      <section id="pageContent" class="hidden">
-        <div class="section-heading">
-          <div class="kicker">A MOMENT TO SHARE</div>
-          <h2 id="pageTitle">Your Experience, Your Story</h2>
-          <p id="welcomeMessage">Your honest feedback helps us grow.</p>
-        </div>
-
-        <div id="statusMessage" class="status"></div>
-
-        <div id="reviewBuilder">
-          <div class="form-section">
-            <label class="field-label">CHOOSE A REVIEW THAT MATCHES YOUR EXPERIENCE</label>
-            <div class="helper">Har baar Hindi, English aur Hinglish mein ek-ek review idea dikhega.</div>
-            <div class="suggestions ai-results" id="aiTemplateList">
-              <div class="helper">Preparing personalised review ideas...</div>
-            </div>
-            <div class="helper">
-              Tap one idea to use it, then edit it if needed. Share only what genuinely happened to you.
-            </div>
-          </div>
-
-          <div class="form-section">
-            <label class="field-label" for="feedback">
-              YOUR REVIEW
-            </label>
-            <textarea id="feedback" minlength="10" maxlength="2000"
-              required placeholder="Your review will appear here. Choose an idea above or write in your own words..."></textarea>
-            <button class="copy-review-btn" id="copyReviewButton" type="button" hidden>COPY REVIEW</button>
-            <div class="helper">Minimum 10 characters. Maximum 2000 characters.</div>
-          </div>
-
-        </div>
-
-        <div class="divider">READY TO SHARE YOUR REVIEW?</div>
-
-        <div class="google-card">
-          <a id="googleReviewButton" class="google-btn"
-             href="#" target="_blank" rel="noopener noreferrer">
-            SHARE ON GOOGLE ↗
-          </a>
-        </div>
-      </section>
+ <main class="main-card">
+  <header class="hero">
+   <div class="hero-inner">
+    <div class="logo-frame" id="logoFrame">
+     <div class="logo-placeholder" id="logoPlaceholder">✦</div>
+     <img id="businessLogo" class="hidden" alt="Business logo">
     </div>
-  </main>
+    <div class="eyebrow" id="businessCategory">YOUR EXPERIENCE MATTERS</div>
+    <h1 class="business-name" id="businessName">Welcome</h1>
+    <div class="hero-line"></div>
+    <p class="hero-description" id="description">We believe every experience deserves to be heard. Thank you for being with us.</p>
+    <div class="business-meta" id="businessMeta"></div>
+   </div>
+  </header>
 
-  <footer class="footer">
-    YOUR EXPERIENCE CAN HELP OTHERS.<br>
-    <strong>POWERED BY GROWVIA</strong>
-  </footer>
+  <div class="content">
+   <div id="pageMessage" class="section-heading">
+    <h2>Loading your experience...</h2>
+    <p>Please wait a moment.</p>
+   </div>
+
+   <section id="pageContent" class="hidden">
+    <div class="section-heading">
+     <div class="kicker">A MOMENT TO SHARE</div>
+     <h2 id="pageTitle">Your Experience, Your Story</h2>
+     <p id="welcomeMessage">Your honest feedback helps us grow.</p>
+    </div>
+
+    <div id="statusMessage" class="status" role="status" aria-live="polite"></div>
+
+    <div class="form-section">
+     <label class="field-label">CHOOSE A REVIEW THAT MATCHES YOUR EXPERIENCE</label>
+     <div class="helper">Har baar Hindi, English aur Hinglish mein ek-ek review idea dikhega.</div>
+     <div class="suggestions" id="aiTemplateList">
+      <div class="helper">Preparing review ideas...</div>
+     </div>
+     <div class="helper">Tap one idea to use it, then edit it if needed. Share only what genuinely happened to you.</div>
+    </div>
+
+    <div class="form-section">
+     <label class="field-label" for="feedback">YOUR REVIEW</label>
+     <textarea id="feedback" minlength="10" maxlength="2000" placeholder="Your review will appear here. Choose an idea above or write in your own words..." aria-describedby="feedbackHelp"></textarea>
+     <button class="copy-review-btn" id="copyReviewButton" type="button" hidden>COPY REVIEW</button>
+     <div class="helper" id="feedbackHelp">Minimum 10 characters. Maximum 2000 characters.</div>
+    </div>
+
+    <div class="divider">READY TO SHARE YOUR REVIEW?</div>
+
+    <div class="google-card">
+     <h3>Share Your Experience</h3>
+     <p>Copy your review first. Then open Google and paste it there.</p>
+     <a id="googleReviewButton" class="google-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">COPY REVIEW FIRST</a>
+    </div>
+   </section>
+  </div>
+ </main>
+
+ <footer class="footer">
+  YOUR EXPERIENCE CAN HELP OTHERS.<br>
+  <strong>POWERED BY GROWVIA</strong>
+ </footer>
 </div>
 
 <script>
+'use strict';
+
 const SUPABASE_URL = 'https://zfnvxfztxhzxwwvkapys.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_X_Li2kPRPtqU7MeLqOSUpg_iCGLLpi1';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const slug = new URLSearchParams(location.search).get('slug');
-
-let templateCategory = '';
-let currentBusiness = null;
-let allReviewSuggestions = [];
-let displayedSuggestionsCount = 0;
-let selectedSuggestionLanguage = 'Hinglish';
-const SUGGESTIONS_PER_PAGE = 3;
-
-// Review suggestions are loaded securely from Supabase using the public RPC below.
+const slug = new URLSearchParams(window.location.search).get('slug');
 
 const pageContent = document.getElementById('pageContent');
 const pageMessage = document.getElementById('pageMessage');
 const statusMessage = document.getElementById('statusMessage');
+const feedback = document.getElementById('feedback');
+const copyButton = document.getElementById('copyReviewButton');
+const googleButton = document.getElementById('googleReviewButton');
+const suggestionList = document.getElementById('aiTemplateList');
+
+let allReviewSuggestions = [];
+let displayedSuggestionsCount = 0;
+let googleReviewUrl = '';
+let copiedReviewText = '';
+const SUGGESTIONS_PER_PAGE = 3;
 
 function showPageMessage(message) {
-  pageMessage.replaceChildren();
-  const title = document.createElement('h2');
-  title.textContent = 'Review Page';
-  const text = document.createElement('p');
-  text.textContent = message;
-  pageMessage.append(title, text);
-  pageMessage.classList.remove('hidden');
+ pageMessage.replaceChildren();
+ const title = document.createElement('h2');
+ title.textContent = 'Review Page';
+ const text = document.createElement('p');
+ text.textContent = message;
+ pageMessage.append(title, text);
+ pageMessage.classList.remove('hidden');
 }
 
 function showStatus(message, type) {
-  statusMessage.textContent = message;
-  statusMessage.className = 'status ' + type;
+ statusMessage.textContent = message;
+ statusMessage.className = 'status ' + type;
 }
 
+function setGoogleButtonReady(ready) {
+ if (ready && googleReviewUrl) {
+  googleButton.href = googleReviewUrl;
+  googleButton.classList.remove('is-disabled');
+  googleButton.setAttribute('aria-disabled', 'false');
+  googleButton.removeAttribute('tabindex');
+  googleButton.textContent = 'SHARE ON GOOGLE ↗';
+ } else {
+  googleButton.href = '#';
+  googleButton.classList.add('is-disabled');
+  googleButton.setAttribute('aria-disabled', 'true');
+  googleButton.setAttribute('tabindex', '-1');
+  googleButton.textContent = 'COPY REVIEW FIRST';
+ }
+}
 
-function getTemplateCategory(category) {
-  const value = (category || '').toLowerCase().trim();
-
-  const rules = [
-    { keys: ['salon', 'beauty', 'parlour', 'parlor'], name: 'Salon & Beauty' },
-    { keys: ['spa', 'wellness'], name: 'Spa & Wellness' },
-    { keys: ['restaurant', 'food'], name: 'Restaurant & Cafe' },
-    { keys: ['cafe', 'coffee'], name: 'Cafe & Coffee Shop' },
-    { keys: ['hotel', 'resort'], name: 'Hotel & Travel' },
-    { keys: ['gym', 'fitness'], name: 'Gym & Fitness' },
-    { keys: ['yoga'], name: 'Yoga Center' },
-    { keys: ['clinic', 'health', 'hospital'], name: 'Clinic & Healthcare' },
-    { keys: ['diagnostic', 'pathology', 'lab'], name: 'Diagnostic Lab' },
-    { keys: ['coaching', 'education', 'institute'], name: 'Education & Coaching' },
-    { keys: ['school'], name: 'School' },
-    { keys: ['college', 'university'], name: 'College & University' },
-    { keys: ['computer'], name: 'Computer Institute' },
-    { keys: ['real estate', 'property'], name: 'Real Estate' },
-    { keys: ['travel', 'tour'], name: 'Travel Agency' },
-    { keys: ['automobile showroom', 'car showroom'], name: 'Automobile Showroom' },
-    { keys: ['automobile', 'auto service', 'car service'], name: 'Automobile Services' },
-    { keys: ['clothing', 'apparel', 'fashion'], name: 'Clothing Store' },
-    { keys: ['electronics'], name: 'Electronics Store' },
-    { keys: ['grocery', 'supermarket'], name: 'Grocery & Supermarket' },
-    { keys: ['jewellery', 'jewelry'], name: 'Jewellery Store' },
-    { keys: ['furniture'], name: 'Furniture Store' },
-    { keys: ['photography', 'photo studio'], name: 'Photography Studio' },
-    { keys: ['event management', 'events'], name: 'Event Management' },
-    { keys: ['wedding'], name: 'Wedding Services' },
-    { keys: ['digital marketing', 'marketing agency'], name: 'Digital Marketing Agency' },
-    { keys: ['software', 'it services', 'technology'], name: 'IT & Software Services' },
-    { keys: ['repair', 'maintenance'], name: 'Repair & Maintenance' },
-    { keys: ['retail', 'shopping', 'shop', 'store'], name: 'Retail & Shopping' },
-    { keys: ['general', 'other', 'business'], name: 'General Business' }
+function isAllowedGoogleReviewUrl(value) {
+ try {
+  const url = new URL(value);
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname.toLowerCase();
+  const allowedHosts = [
+   'google.com',
+   'www.google.com',
+   'search.google.com',
+   'maps.app.goo.gl',
+   'goo.gl',
+   'g.page'
   ];
-
-  const exact = rules.find(rule =>
-    rule.keys.some(key => value === key)
-  );
-
-  if (exact) return exact.name;
-
-  const matched = rules.find(rule =>
-    rule.keys.some(key => value.includes(key))
-  );
-
-  return matched ? matched.name : 'General Business';
+  return allowedHosts.includes(host) ||
+   host.endsWith('.google.com') ||
+   host.endsWith('.g.page');
+ } catch (_) {
+  return false;
+ }
 }
-
 
 function applyReviewDesign(designData) {
-  if (!designData) return;
-  const config = designData.design_config || designData.config || (designData.style ? designData : {});
-  const style = String(config.style || 'classic').toLowerCase().replace(/[^a-z0-9-]/g, '');
-  const allowed = ['classic','dark','gradient','soft','corporate','fresh','glass','minimal','royal','ocean','sunset','earthy','teal','charcoal','sky','cream','blush','burgundy','lavender','rose'];
-  const selectedStyle = allowed.includes(style) ? style : 'classic';
-  document.body.classList.remove(...Array.from(document.body.classList).filter(c => c.startsWith('design-')));
-  document.body.classList.add('design-' + selectedStyle);
-  const root = document.documentElement;
-  root.style.setProperty('--design-bg', config.background || '#FFFFFF');
-  root.style.setProperty('--design-accent', config.accent || '#1257B8');
-  root.style.setProperty('--design-text', config.text || '#17233B');
-  root.style.setProperty('--theme-accent', config.accent || '#45172d');
-  root.style.setProperty('--theme-hero-color', config.background || '#45172d');
-  root.style.setProperty('--theme-text', config.text || '#34242b');
-  root.style.setProperty('--theme-surface', config.surface || '#fff');
-  root.style.setProperty('--wine', config.accent || '#45172d');
-  const fontMap = { 'dm-sans': "'DM Sans',sans-serif", sans: "'DM Sans',sans-serif", serif: "'Cormorant Garamond',serif", elegant: "'Cormorant Garamond',serif", modern: "'DM Sans',sans-serif", manrope: "'Manrope',sans-serif", playfair: "'Playfair Display',serif", montserrat: "'Montserrat',sans-serif", nunito: "'Nunito',sans-serif", lora: "'Lora',serif", poppins: "'Poppins',sans-serif", cormorant: "'Cormorant Garamond',serif" };
-  if (fontMap[config.font]) root.style.setProperty('--theme-font', fontMap[config.font]);
-  if (fontMap[config.heading_font]) root.style.setProperty('--theme-heading', fontMap[config.heading_font]);
-  if (config.radius && /^\d{1,2}px$/.test(config.radius)) root.style.setProperty('--theme-radius', config.radius);
-  if (config.card_radius && /^\d{1,2}px$/.test(config.card_radius)) root.style.setProperty('--theme-card-radius', config.card_radius);
-  if (config.page_background) root.style.setProperty('--theme-page-bg', config.page_background);
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.content = config.background || '#FFFFFF';
+ if (!designData) return;
+
+ const config = designData.design_config || designData.config ||
+  (designData.style ? designData : {});
+
+ let style = String(config.style || designData.design_key || 'classic')
+  .toLowerCase().replace(/[^a-z0-9-]/g, '');
+
+ style = style.replace(/-premium$/, '');
+
+ const allowed = [
+  'classic','dark','gradient','soft','corporate','fresh','glass',
+  'minimal','royal','ocean','sunset','earthy','teal','charcoal',
+  'sky','cream','blush','burgundy','lavender','rose'
+ ];
+
+ if (!allowed.includes(style)) style = 'classic';
+
+ document.body.classList.remove(
+  ...Array.from(document.body.classList).filter(c => c.startsWith('design-'))
+ );
+ document.body.classList.add('design-' + style);
+
+ const root = document.documentElement;
+ const safeColor = value => /^#[0-9a-f]{3,8}$/i.test(String(value || '')) ? value : null;
+
+ const accent = safeColor(config.accent);
+ const background = safeColor(config.background);
+ const text = safeColor(config.text);
+ const surface = safeColor(config.surface);
+ const pageBackground = safeColor(config.page_background);
+
+ if (accent) {
+  root.style.setProperty('--theme-accent', accent);
+  root.style.setProperty('--wine', accent);
+ }
+ if (background) root.style.setProperty('--theme-hero-color', background);
+ if (text) root.style.setProperty('--theme-text', text);
+ if (surface) root.style.setProperty('--theme-surface', surface);
+ if (pageBackground) root.style.setProperty('--theme-page-bg', pageBackground);
+
+ const fontMap = {
+  'dm-sans': "'DM Sans',sans-serif",
+  sans: "'DM Sans',sans-serif",
+  serif: "'Cormorant Garamond',serif",
+  elegant: "'Cormorant Garamond',serif",
+  modern: "'DM Sans',sans-serif",
+  manrope: "'Manrope',sans-serif",
+  playfair: "'Playfair Display',serif",
+  montserrat: "'Montserrat',sans-serif",
+  nunito: "'Nunito',sans-serif",
+  lora: "'Lora',serif",
+  poppins: "'Poppins',sans-serif",
+  cormorant: "'Cormorant Garamond',serif"
+ };
+
+ const font = String(config.font || '').toLowerCase();
+ const headingFont = String(config.heading_font || '').toLowerCase();
+
+ if (fontMap[font]) root.style.setProperty('--theme-font', fontMap[font]);
+ if (fontMap[headingFont]) root.style.setProperty('--theme-heading', fontMap[headingFont]);
+
+ if (config.radius && /^\d{1,2}px$/.test(config.radius)) {
+  root.style.setProperty('--theme-radius', config.radius);
+ }
+ if (config.card_radius && /^\d{1,2}px$/.test(config.card_radius)) {
+  root.style.setProperty('--theme-card-radius', config.card_radius);
+ }
+
+ const metaTheme = document.querySelector('meta[name="theme-color"]');
+ if (metaTheme && background) metaTheme.content = background;
 }
-
-async function loadPage() {
-  if (!slug) {
-    showPageMessage('This review link is incomplete.');
-    return;
-  }
-
-  try {
-    const { data, error } = await db.rpc('get_public_review_page', {
-      p_slug: slug
-    });
-
-    if (error) throw error;
-
-    if (!data) {
-      showPageMessage('This Review Page is not published yet.');
-      return;
-    }
-
-    try {
-      const designResult = await db.rpc('get_public_review_design', { p_slug: slug });
-      if (!designResult.error) applyReviewDesign(designResult.data);
-      else console.warn('Review design could not be loaded; using default design.', designResult.error);
-    } catch (designError) {
-      console.warn('Review design could not be loaded; using default design.', designError);
-    }
-
-    document.documentElement.style.setProperty(
-      '--wine',
-      data.theme_color || '#45172d'
-    );
-
-    document.getElementById('businessName').textContent =
-      data.business_name || 'Our Business';
-
-    document.getElementById('businessCategory').textContent =
-      data.category || 'YOUR EXPERIENCE MATTERS';
-
-    document.getElementById('description').textContent =
-      data.description || 'We believe every experience deserves to be heard. Thank you for being with us.';
-
-    document.getElementById('pageTitle').textContent =
-      data.page_title || 'Your Experience, Your Story';
-
-    document.getElementById('welcomeMessage').textContent =
-      data.welcome_message || 'Your honest feedback helps us grow.';
-
-    const logo = document.getElementById('businessLogo');
-    if (data.logo_url) {
-      logo.src = data.logo_url;
-      logo.classList.remove('hidden');
-      document.getElementById('logoPlaceholder').classList.add('hidden');
-    }
-
-    const meta = [];
-    if (data.address) meta.push(data.address);
-    if (data.phone) meta.push(data.phone);
-    document.getElementById('businessMeta').textContent = meta.join('  •  ');
-
-    const googleButton = document.getElementById('googleReviewButton');
-    if (data.google_review_url) {
-      try {
-        const reviewUrl = new URL(data.google_review_url);
-        if (reviewUrl.protocol === 'https:' && !data.google_review_url.includes('your-review-link')) {
-          googleButton.href = reviewUrl.toString();
-          googleButton.classList.remove('hidden');
-        } else {
-          googleButton.classList.add('hidden');
-        }
-      } catch (_) {
-        googleButton.classList.add('hidden');
-      }
-    } else {
-      googleButton.classList.add('hidden');
-    }
-
-    templateCategory = getTemplateCategory(data.category);
-    currentBusiness = data;
-
-    pageMessage.classList.add('hidden');
-    pageContent.classList.remove('hidden');
-
-    await generateAiSuggestions();
-  } catch (error) {
-    console.error(error);
-    showPageMessage('Unable to load this page. Please try again later.');
-  }
-}
-
 
 function shuffleArray(items) {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
+ const shuffled = [...items];
+ for (let i = shuffled.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+ }
+ return shuffled;
 }
 
 function prepareBalancedRandomSuggestions(rows) {
-  const pools = {
-    Hindi: [],
-    English: [],
-    Hinglish: []
-  };
+ const pools = {Hindi:[], English:[], Hinglish:[]};
 
-  rows.forEach(row => {
-    const language = String(row.language || '').trim();
-    const suggestionText = String(row.suggestion_text || '').trim();
-    if (suggestionText && pools[language]) {
-      pools[language].push({
-        suggestion_text: suggestionText,
-        language,
-        id: row.id || null
-      });
-    }
-  });
+ rows.forEach(row => {
+  const language = String(row.language || '').trim();
+  const suggestionText = String(row.suggestion_text || '').trim();
 
-  // Shuffle each language separately so every batch can contain one of each.
-  pools.Hindi = shuffleArray(pools.Hindi);
-  pools.English = shuffleArray(pools.English);
-  pools.Hinglish = shuffleArray(pools.Hinglish);
-
-  const balanced = [];
-  // Only show complete groups: each group must contain all three languages.
-  const maxRounds = Math.min(
-    pools.Hindi.length,
-    pools.English.length,
-    pools.Hinglish.length
-  );
-
-  for (let round = 0; round < maxRounds; round++) {
-    const batch = [];
-    ['Hindi', 'English', 'Hinglish'].forEach(language => {
-      if (pools[language][round]) batch.push(pools[language][round]);
-    });
-    balanced.push(...batch);
+  if (suggestionText && pools[language]) {
+   pools[language].push({
+    suggestion_text: suggestionText,
+    language
+   });
   }
+ });
 
-  return balanced;
+ pools.Hindi = shuffleArray(pools.Hindi);
+ pools.English = shuffleArray(pools.English);
+ pools.Hinglish = shuffleArray(pools.Hinglish);
+
+ const balanced = [];
+ const maxRounds = Math.min(
+  pools.Hindi.length,
+  pools.English.length,
+  pools.Hinglish.length
+ );
+
+ for (let i = 0; i < maxRounds; i++) {
+  balanced.push(pools.Hindi[i], pools.English[i], pools.Hinglish[i]);
+ }
+
+ return balanced;
 }
 
-async function generateAiSuggestions() {
-  const list = document.getElementById('aiTemplateList');
-  allReviewSuggestions = [];
-  displayedSuggestionsCount = 0;
-  selectedSuggestionLanguage = 'Hinglish';
+async function loadPage() {
+ if (!slug || !slug.trim()) {
+  showPageMessage('This review link is incomplete.');
+  return;
+ }
 
-  const previousMoreButton = document.getElementById('moreSuggestionsButton');
-  if (previousMoreButton) previousMoreButton.hidden = true;
+ try {
+  const {data, error} = await db.rpc('get_public_review_page', {
+   p_slug: slug
+  });
 
-  if (!slug) {
-    list.textContent = 'Review page link is incomplete.';
-    return;
+  if (error) throw error;
+
+  if (!data || !data.business_name) {
+   showPageMessage('This Review Page is not published yet.');
+   return;
   }
-
-  list.replaceChildren();
-  const loading = document.createElement('div');
-  loading.className = 'helper';
-  loading.textContent = 'Loading Hindi, English and Hinglish review ideas...';
-  list.appendChild(loading);
 
   try {
-    // Fetch each language separately. The RPC returns both review text and language,
-    // allowing the page to label every suggestion with its actual library language.
-    const languages = ['Hindi', 'English', 'Hinglish'];
-    const results = await Promise.all(languages.map(language =>
-      db.rpc('get_public_review_suggestions_all', {
-        p_slug: slug,
-        p_language: language
-      })
-    ));
+   const designResult = await db.rpc('get_public_review_design', {
+    p_slug: slug
+   });
 
-    const combinedRows = [];
-    results.forEach((result, index) => {
-      if (result.error) throw result.error;
-      (Array.isArray(result.data) ? result.data : []).forEach(row => {
-        combinedRows.push({
-          suggestion_text: row.suggestion_text,
-          language: row.language || languages[index],
-          id: row.id || null
-        });
-      });
-    });
-
-    allReviewSuggestions = prepareBalancedRandomSuggestions(combinedRows);
-
-    list.replaceChildren();
-
-    if (!allReviewSuggestions.length) {
-      const empty = document.createElement('div');
-      empty.className = 'helper';
-      empty.textContent =
-        'Review ideas are not available yet. You can still write your own honest review below.';
-      list.appendChild(empty);
-      return;
-    }
-
-    const languageCounts = allReviewSuggestions.reduce((counts, item) => {
-      counts[item.language] = (counts[item.language] || 0) + 1;
-      return counts;
-    }, {});
-
-    if (!languageCounts.Hindi || !languageCounts.English || !languageCounts.Hinglish) {
-      const notice = document.createElement('div');
-      notice.className = 'helper';
-      notice.textContent =
-        'Suggestions in all three languages are not available yet. Please try again later.';
-      list.appendChild(notice);
-      allReviewSuggestions = [];
-      return;
-    }
-
-    renderNextSuggestionBatch();
-  } catch (error) {
-    console.error('Growvia suggestions error:', error);
-    list.replaceChildren();
-    const message = document.createElement('div');
-    message.className = 'helper';
-    message.textContent =
-      'Review ideas could not load right now. You can still write your own honest review below.';
-    list.appendChild(message);
+   if (!designResult.error) {
+    applyReviewDesign(designResult.data);
+   } else {
+    console.warn('Review design could not be loaded:', designResult.error);
+   }
+  } catch (designError) {
+   console.warn('Review design could not be loaded:', designError);
   }
+
+  document.getElementById('businessName').textContent =
+   data.business_name || 'Our Business';
+
+  document.getElementById('businessCategory').textContent =
+   data.category || 'YOUR EXPERIENCE MATTERS';
+
+  document.getElementById('description').textContent =
+   data.description || 'We believe every experience deserves to be heard. Thank you for being with us.';
+
+  document.getElementById('pageTitle').textContent =
+   data.page_title || 'Your Experience, Your Story';
+
+  document.getElementById('welcomeMessage').textContent =
+   data.welcome_message || 'Your honest feedback helps us grow.';
+
+  const logo = document.getElementById('businessLogo');
+
+  if (data.logo_url) {
+   try {
+    const logoUrl = new URL(data.logo_url);
+    if (logoUrl.protocol === 'https:' || logoUrl.protocol === 'http:') {
+     logo.src = logoUrl.toString();
+     logo.classList.remove('hidden');
+     document.getElementById('logoPlaceholder').classList.add('hidden');
+     logo.onerror = () => {
+      logo.classList.add('hidden');
+      document.getElementById('logoPlaceholder').classList.remove('hidden');
+     };
+    }
+   } catch (_) {
+    console.warn('Invalid business logo URL.');
+   }
+  }
+
+  const meta = [];
+  if (data.address) meta.push(data.address);
+  if (data.phone) meta.push(data.phone);
+  document.getElementById('businessMeta').textContent = meta.join('  •  ');
+
+  if (data.google_review_url && isAllowedGoogleReviewUrl(data.google_review_url)) {
+   googleReviewUrl = new URL(data.google_review_url).toString();
+  } else {
+   googleReviewUrl = '';
+  }
+  setGoogleButtonReady(false);
+
+  document.documentElement.style.setProperty(
+   '--theme-accent',
+   /^#[0-9a-f]{3,8}$/i.test(data.theme_color || '') ? data.theme_color : '#45172d'
+  );
+
+  pageMessage.classList.add('hidden');
+  pageContent.classList.remove('hidden');
+
+  await generateReviewSuggestions();
+
+ } catch (error) {
+  console.error('Growvia page loading error:', error);
+  showPageMessage('Unable to load this page. Please try again later.');
+ }
+}
+
+async function generateReviewSuggestions() {
+ allReviewSuggestions = [];
+ displayedSuggestionsCount = 0;
+ suggestionList.replaceChildren();
+
+ const loading = document.createElement('div');
+ loading.className = 'helper';
+ loading.textContent = 'Loading Hindi, English and Hinglish review ideas...';
+ suggestionList.appendChild(loading);
+
+ try {
+  const languages = ['Hindi', 'English', 'Hinglish'];
+
+  const results = await Promise.all(
+   languages.map(language =>
+    db.rpc('get_public_review_suggestions_all', {
+     p_slug: slug,
+     p_language: language
+    })
+   )
+  );
+
+  const combinedRows = [];
+
+  results.forEach((result, index) => {
+   if (result.error) throw result.error;
+
+   (Array.isArray(result.data) ? result.data : []).forEach(row => {
+    combinedRows.push({
+     suggestion_text: row.suggestion_text,
+     language: row.language || languages[index]
+    });
+   });
+  });
+
+  allReviewSuggestions = prepareBalancedRandomSuggestions(combinedRows);
+  suggestionList.replaceChildren();
+
+  if (!allReviewSuggestions.length) {
+   const empty = document.createElement('div');
+   empty.className = 'helper';
+   empty.textContent = 'Review ideas are not available yet. You can still write your own honest review below.';
+   suggestionList.appendChild(empty);
+   return;
+  }
+
+  renderNextSuggestionBatch();
+
+ } catch (error) {
+  console.error('Growvia suggestions error:', error);
+  suggestionList.replaceChildren();
+
+  const message = document.createElement('div');
+  message.className = 'helper';
+  message.textContent = 'Review ideas could not load right now. You can still write your own honest review below.';
+  suggestionList.appendChild(message);
+ }
 }
 
 function renderNextSuggestionBatch() {
-  const list = document.getElementById('aiTemplateList');
-  const start = displayedSuggestionsCount;
-  const end = Math.min(start + SUGGESTIONS_PER_PAGE, allReviewSuggestions.length);
+ const start = displayedSuggestionsCount;
+ const end = Math.min(start + SUGGESTIONS_PER_PAGE, allReviewSuggestions.length);
 
-  // Replace the previous three ideas instead of appending another group.
-  list.replaceChildren();
+ suggestionList.replaceChildren();
 
-  // Every complete batch is ordered Hindi, English, then Hinglish.
-  for (let index = start; index < end; index++) {
-    const suggestion = allReviewSuggestions[index];
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'suggestion';
-    item.setAttribute('aria-label', 'Use ' + suggestion.language + ' review idea ' + (index + 1));
+ for (let index = start; index < end; index++) {
+  const suggestion = allReviewSuggestions[index];
 
-    const number = document.createElement('small');
-    number.className = 'suggestion-meta';
-    number.textContent = 'REVIEW IDEA ' + String(index + 1).padStart(2, '0') + ' · ' + suggestion.language.toUpperCase();
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.className = 'suggestion';
+  item.setAttribute('aria-pressed', 'false');
 
-    const preview = document.createElement('span');
-    preview.textContent = suggestion.suggestion_text;
-    item.append(number, preview);
+  const label = document.createElement('small');
+  label.textContent = 'REVIEW IDEA ' +
+   String(index + 1).padStart(2, '0') + ' · ' +
+   suggestion.language.toUpperCase();
 
-    item.addEventListener('click', () => {
-      const feedback = document.getElementById('feedback');
-      selectedSuggestionLanguage = suggestion.language;
-      feedback.value = suggestion.suggestion_text;
-      document.querySelectorAll('.suggestion.selected').forEach(card => card.classList.remove('selected'));
-      item.classList.add('selected');
-      item.setAttribute('aria-pressed', 'true');
-      document.getElementById('copyReviewButton').hidden = false;
-      feedback.focus();
-      feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
+  const preview = document.createElement('span');
+  preview.textContent = suggestion.suggestion_text;
 
-    list.appendChild(item);
+  item.append(label, preview);
+
+  item.addEventListener('click', () => {
+   feedback.value = suggestion.suggestion_text;
+   feedback.dispatchEvent(new Event('input', {bubbles:true}));
+
+   document.querySelectorAll('.suggestion.selected').forEach(card => {
+    card.classList.remove('selected');
+    card.setAttribute('aria-pressed', 'false');
+   });
+
+   item.classList.add('selected');
+   item.setAttribute('aria-pressed', 'true');
+
+   feedback.focus();
+   feedback.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  suggestionList.appendChild(item);
+ }
+
+ displayedSuggestionsCount = end;
+
+ let moreButton = document.getElementById('moreSuggestionsButton');
+
+ if (displayedSuggestionsCount < allReviewSuggestions.length) {
+  if (!moreButton) {
+   moreButton = document.createElement('button');
+   moreButton.type = 'button';
+   moreButton.id = 'moreSuggestionsButton';
+   moreButton.className = 'more-suggestions-btn';
+   moreButton.addEventListener('click', renderNextSuggestionBatch);
   }
 
-  displayedSuggestionsCount = end;
+  suggestionList.parentElement.appendChild(moreButton);
+  moreButton.hidden = false;
+  moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓';
 
-  let moreButton = document.getElementById('moreSuggestionsButton');
-  if (moreButton && moreButton.parentElement === list) {
-    list.parentElement.appendChild(moreButton);
-  }
-
-  if (displayedSuggestionsCount < allReviewSuggestions.length) {
-    if (!moreButton) {
-      moreButton = document.createElement('button');
-      moreButton.type = 'button';
-      moreButton.id = 'moreSuggestionsButton';
-      moreButton.className = 'more-suggestions-btn';
-      moreButton.addEventListener('click', renderNextSuggestionBatch);
-      list.parentElement.appendChild(moreButton);
-    }
-    moreButton.hidden = false;
-    moreButton.textContent = 'SHOW MORE SUGGESTIONS ↓';
-  } else if (moreButton) {
-    moreButton.hidden = true;
-  }
+ } else if (moreButton) {
+  moreButton.hidden = true;
+ }
 }
 
-document.getElementById('feedback').addEventListener('input', () => {
-  const button = document.getElementById('copyReviewButton');
-  button.hidden = !document.getElementById('feedback').value.trim();
-  button.textContent = 'COPY REVIEW';
+feedback.addEventListener('input', () => {
+ const text = feedback.value.trim();
+ const valid = text.length >= 10 && text.length <= 2000;
+
+ feedback.classList.toggle('invalid', text.length > 0 && !valid);
+ copyButton.hidden = text.length === 0;
+ copyButton.disabled = !valid;
+ copyButton.textContent = 'COPY REVIEW';
+
+ copiedReviewText = '';
+ setGoogleButtonReady(false);
+
+ if (text.length > 0 && !valid) {
+  showStatus('Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।', 'error');
+ } else {
+  statusMessage.className = 'status';
+ }
 });
 
-document.getElementById('copyReviewButton').addEventListener('click', async () => {
-  const text = document.getElementById('feedback').value.trim();
-  if (!text) return;
-  const button = document.getElementById('copyReviewButton');
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = 'COPIED ✓';
-    window.setTimeout(() => { button.textContent = 'COPY REVIEW'; }, 1800);
-  } catch (error) {
-    const feedback = document.getElementById('feedback');
-    feedback.focus();
-    feedback.select();
-    try {
-      const copied = document.execCommand('copy');
-      button.textContent = copied ? 'COPIED ✓' : 'SELECTED — COPY MANUALLY';
-    } catch (_) {
-      button.textContent = 'SELECT TEXT TO COPY';
-    }
+copyButton.addEventListener('click', async () => {
+ const text = feedback.value.trim();
+
+ if (text.length < 10 || text.length > 2000) {
+  showStatus('Review कम-से-कम 10 और अधिकतम 2000 अक्षरों का होना चाहिए।', 'error');
+  feedback.focus();
+  return;
+ }
+
+ try {
+  if (navigator.clipboard && window.isSecureContext) {
+   await navigator.clipboard.writeText(text);
+  } else {
+   throw new Error('Clipboard API unavailable');
   }
+
+ } catch (_) {
+  feedback.focus();
+  feedback.select();
+
+  let copied = false;
+  try {
+   copied = document.execCommand('copy');
+  } catch (error) {
+   copied = false;
+  }
+
+  if (!copied) {
+   showStatus('Review select कर दिया है। अब Ctrl+C दबाकर copy करें।', 'error');
+   return;
+  }
+ }
+
+ copiedReviewText = text;
+ copyButton.textContent = 'COPIED ✓';
+ setGoogleButtonReady(Boolean(googleReviewUrl));
+
+ if (googleReviewUrl) {
+  showStatus('Review copy हो गया है। अब Share on Google पर क्लिक करके वहाँ paste करें।', 'success');
+ } else {
+  showStatus('Review copy हो गया है, लेकिन इस पेज का Google Review link उपलब्ध नहीं है।', 'success');
+ }
 });
 
+googleButton.addEventListener('click', event => {
+ if (!googleReviewUrl || !copiedReviewText || copiedReviewText !== feedback.value.trim()) {
+  event.preventDefault();
+  setGoogleButtonReady(false);
+  showStatus('पहले अपना review copy करें।', 'error');
+ }
+});
 
 loadPage();
 </script>
